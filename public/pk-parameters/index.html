@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PK 参数、Lambda_z、BQL/NC、Rsq_adj 与 %AUCex 质量判定，ADPP 分析标志与 NCA 公式。">
+  <meta name="description" content="常用 PK 参数、SAD/MAD 首末剂、TLAG、Css、Ra、AUCtau、CLss/F、Vz/F、Lambda_z 与 ADPP QC。">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="canonical" href="https://sp.769967.xyz/pk-parameters/">
@@ -23,7 +23,7 @@
     <header class="article-header">
       <nav class="breadcrumb" aria-label="面包屑导航"><a href="/">首页</a> / 常用 PK 参数</nav>
       <h1>常用 PK 参数</h1>
-      <p class="article-lead">14 个常用 PK 参数的定义、计算方法及 λz 衍生关系，涵盖 BQL/NC、Rsq_adj、%AUCex 与 ADPP QC。具体计算以研究方案、SAP 和 PK 分析计划为准。</p>
+      <p class="article-lead">33 项常用 PK 参数（含稳态与辅助参数）的定义、计算方法及 λz 衍生关系，涵盖 BQL/NC、Rsq_adj、%AUCex 与 ADPP QC。具体计算以研究方案、SAP 和 PK 分析计划为准。</p>
       <p style="font-size:12px;color:#777;margin:9px 0 0">相关专题：<a href="/sas-learning/pk-concentration/" style="color:#245e81;text-decoration:underline">PK 浓度 Table 的 Mean / CV% / GeoMean / GeoCV% / BLQ 统计含义与 SAS 实现 ↗</a></p>
     <p>相关专题：<a href="/pk-analysis/">PK 分析：从 SAD/MAD 到 Table 与 Figure</a>（剂量比例、食物影响、浓度图和 SAP 核查）。</p>
 </header>
@@ -32,32 +32,53 @@
         <summary>本页目录</summary>
         <nav aria-label="本页目录">
           <a href="#parameters">1. 常用参数</a>
+          <a href="#phase-map">SAD / MAD 参数对照</a>
           <a href="#calculation">2. 参数计算方法</a>
+          <a href="#steady-state">2.5 稳态、蓄积与首末剂</a>
           <a href="#lambda-z">3. 数据处理与 λz 质量判定</a>
           <a href="#example">4. 手算示例</a>
           <a href="#scope">5. 使用说明与来源</a>
         </nav>
       </details>
         <section aria-labelledby="parameters">
-          <h2 id="parameters">1. 常用参数（14 个）</h2>
+          <h2 id="parameters">1. 常用参数（33 项）</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th scope="col">参数</th><th scope="col">PARAMCD（参考）</th><th scope="col">含义</th></tr></thead>
+              <thead><tr><th scope="col">类别</th><th scope="col">参数</th><th scope="col">PPTESTCD / PARAMCD（参考）</th><th scope="col">常用单位</th><th scope="col">含义</th></tr></thead>
               <tbody>
-                <tr><td>Tmax</td><td class="pk-code"><code>TMAX</code></td><td>达峰时间</td></tr>
-                <tr><td>Cmax</td><td class="pk-code"><code>CMAX</code></td><td>峰浓度</td></tr>
-                <tr><td>Ctrough</td><td class="pk-code"><code>CTROUGH</code></td><td>谷浓度</td></tr>
-                <tr><td>Lambda_z</td><td class="pk-code"><code>LAMZ</code></td><td>末端消除速率常数</td></tr>
-                <tr><td>HL_Lambda_z</td><td class="pk-code"><code>LAMZHL</code></td><td>末端消除半衰期（t½）</td></tr>
-                <tr><td>AUCinf</td><td class="pk-code"><code>AUCIFO</code> / <code>AUCIFP</code></td><td>从 0 至无穷时间的血药浓度–时间曲线下面积</td></tr>
-                <tr><td>AUClst</td><td class="pk-code"><code>AUCLST</code></td><td>从 0 至最后一个可测定浓度时间点的曲线下面积</td></tr>
-                <tr><td>AUCtau</td><td class="pk-code"><code>AUCTAU</code></td><td>一个给药间隔内的曲线下面积</td></tr>
-                <tr><td>AUCint</td><td class="pk-code"><code>AUCINT</code></td><td>指定两个时间点之间的曲线下面积</td></tr>
-                <tr><td>MRTinf</td><td class="pk-code"><code>MRTEVIFO</code> / <code>MRTIBIFO</code> / <code>MRTICIFO</code></td><td>平均滞留时间（外推至无穷时间）</td></tr>
-                <tr><td>Rsq_adj</td><td class="pk-code"><code>R2ADJ</code></td><td>调整后的决定系数</td></tr>
-                <tr><td>CL</td><td class="pk-code"><code>CLO</code> / <code>CLP</code></td><td>清除率</td></tr>
-                <tr><td>CL/F</td><td class="pk-code"><code>CLFO</code> / <code>CLFP</code></td><td>表观清除率</td></tr>
-                <tr><td>DF</td><td class="pk-code"><code>FLUCP</code></td><td>波动指数</td></tr>
+                <tr><td>吸收</td><td>Tmax</td><td class="pk-code"><code>TMAX</code></td><td>h</td><td>达峰时间（实测）</td></tr>
+                <tr><td>吸收</td><td>Cmax</td><td class="pk-code"><code>CMAX</code></td><td>ng/mL</td><td>观测峰浓度</td></tr>
+                <tr><td>吸收</td><td>tlag</td><td class="pk-code"><code>TLAG</code></td><td>h</td><td>滞后时间；Phoenix 为首次可定量浓度前的观测时间</td></tr>
+                <tr><td>暴露</td><td>AUClst / AUC0-t</td><td class="pk-code"><code>AUCLST</code></td><td>h·ng/mL</td><td>至最后可定量浓度的 AUC</td></tr>
+                <tr><td>暴露</td><td>AUCinf / AUC0-∞</td><td class="pk-code"><code>AUCIFO / AUCIFP</code></td><td>h·ng/mL</td><td>外推至无穷的 AUC，Obs / Pred</td></tr>
+                <tr><td>暴露</td><td>AUCtau / AUC0-τ</td><td class="pk-code"><code>AUCTAU</code></td><td>h·ng/mL</td><td>一个给药间隔的 AUC</td></tr>
+                <tr><td>暴露</td><td>AUCint / AUC0-24</td><td class="pk-code"><code>AUCINT；AUCTAU（24h 恰为 τ 时）</code></td><td>h·ng/mL</td><td>指定区间 AUC；24 h 为常见部分区间</td></tr>
+                <tr><td>暴露</td><td>Clast</td><td class="pk-code"><code>CLST</code></td><td>ng/mL</td><td>最后可定量浓度</td></tr>
+                <tr><td>暴露</td><td>Tlast</td><td class="pk-code"><code>TLST</code></td><td>h</td><td>最后可定量浓度的时间</td></tr>
+                <tr><td>消除</td><td>Lambda_z / Kel</td><td class="pk-code"><code>LAMZ</code></td><td>h⁻¹</td><td>末端消除速率常数</td></tr>
+                <tr><td>消除</td><td>HL_Lambda_z / t½</td><td class="pk-code"><code>LAMZHL</code></td><td>h</td><td>末端消除半衰期</td></tr>
+                <tr><td>消除</td><td>MRTinf</td><td class="pk-code"><code>MRTEVIFO / MRTIBIFO / MRTICIFO</code></td><td>h</td><td>平均驻留时间（Obs，按给药途径）</td></tr>
+                <tr><td>消除</td><td>CL</td><td class="pk-code"><code>CLO / CLP</code></td><td>L/h</td><td>静脉给药清除率</td></tr>
+                <tr><td>消除</td><td>CL/F</td><td class="pk-code"><code>CLFO / CLFP</code></td><td>L/h</td><td>血管外给药表观清除率</td></tr>
+                <tr><td>分布</td><td>Vz/F</td><td class="pk-code"><code>VZFO / VZFP</code></td><td>L</td><td>末端相表观分布容积</td></tr>
+                <tr><td>质量</td><td>Rsq_adj</td><td class="pk-code"><code>R2ADJ</code></td><td>无量纲</td><td>调整后的决定系数</td></tr>
+                <tr><td>质量</td><td>AUC_%Extrap</td><td class="pk-code"><code>AUCPEO / AUCPEP</code></td><td>%</td><td>AUCinf 中外推面积的比例</td></tr>
+                <tr><td>辅助</td><td>AUMCinf</td><td class="pk-code"><code>AUMCIFO / AUMCIFP</code></td><td>h²·ng/mL</td><td>外推至无穷的一阶矩曲线面积</td></tr>
+                <tr><td>稳态</td><td>Tmax,ss</td><td class="pk-code"><code>TMAX</code></td><td>h</td><td>稳态给药间隔内的达峰时间</td></tr>
+                <tr><td>稳态</td><td>Css(max) / Cmax,ss</td><td class="pk-code"><code>CMAX</code></td><td>ng/mL</td><td>稳态给药间隔内的观测峰浓度</td></tr>
+                <tr><td>稳态</td><td>Css(min) / Cmin,ss</td><td class="pk-code"><code>CMIN</code></td><td>ng/mL</td><td>稳态给药间隔内的最低观测浓度</td></tr>
+                <tr><td>稳态</td><td>Ctrough / Ctau</td><td class="pk-code"><code>CTROUGH（谷浓度）</code></td><td>ng/mL</td><td>谷浓度或给药间隔末浓度；须核对定义</td></tr>
+                <tr><td>稳态</td><td>Css(av) / Cavg,ss</td><td class="pk-code"><code>CAVG</code></td><td>ng/mL</td><td>稳态给药间隔内时间加权平均浓度</td></tr>
+                <tr><td>稳态</td><td>AUC0-t,ss</td><td class="pk-code"><code>AUCLST</code></td><td>h·ng/mL</td><td>末剂后至最后可定量浓度的 AUC</td></tr>
+                <tr><td>稳态</td><td>AUC0-τ,ss</td><td class="pk-code"><code>AUCTAU</code></td><td>h·ng/mL</td><td>稳态给药间隔内的 AUC</td></tr>
+                <tr><td>稳态</td><td>AUC0-∞,ss</td><td class="pk-code"><code>AUCIFO / AUCIFP</code></td><td>h·ng/mL</td><td>末剂后外推至无穷的 AUC</td></tr>
+                <tr><td>稳态</td><td>CLss/F</td><td class="pk-code"><code>CLFTAU</code></td><td>L/h</td><td>稳态表观清除率</td></tr>
+                <tr><td>稳态</td><td>Vz,ss/F</td><td class="pk-code"><code>VZFTAU</code></td><td>L</td><td>基于给药间隔 AUC 的末端相表观分布容积</td></tr>
+                <tr><td>稳态</td><td>MRTinf,ss</td><td class="pk-code"><code>按给药途径、定义及 Spec 核对</code></td><td>h</td><td>稳态 NCA 的平均驻留时间</td></tr>
+                <tr><td>稳态</td><td>AUMCtau</td><td class="pk-code"><code>AUMCTAU</code></td><td>h²·ng/mL</td><td>给药间隔内的一阶矩曲线面积</td></tr>
+                <tr><td>蓄积</td><td>Ra(Cmax)</td><td class="pk-code"><code>ARCMAX</code></td><td>无量纲</td><td>稳态峰浓度/首剂峰浓度</td></tr>
+                <tr><td>蓄积</td><td>Ra(AUC)</td><td class="pk-code"><code>ARAUC</code></td><td>无量纲</td><td>稳态间隔 AUC/首剂同间隔 AUC</td></tr>
+                <tr><td>波动</td><td>DF / Fluctuation%</td><td class="pk-code"><code>FLUCP</code></td><td>%</td><td>稳态峰谷波动相对于平均浓度</td></tr>
               </tbody>
             </table>
           </div>
@@ -68,10 +89,26 @@
               <li><code>AUCIFO</code> / <code>AUCIFP</code>：分别采用最后实测浓度（Obs）/ 末端预测浓度（Pred）外推。</li>
               <li><code>MRTEVIFO</code> / <code>MRTIBIFO</code> / <code>MRTICIFO</code>：依次适用于血管外给药、静脉推注、静脉恒速输注；这里列的是 Obs 类型。</li>
               <li><code>CLO</code> / <code>CLP</code>，<code>CLFO</code> / <code>CLFP</code>：区分 Obs / Pred；稳态给药间隔可进一步使用 <code>CLTAU</code> / <code>CLFTAU</code>。</li>
+              <li><code>CMAX</code>、<code>TMAX</code>、<code>CMIN</code>、<code>CAVG</code> 等可用相同标准代码表示不同给药阶段，结合 PP 分类/时间信息或 ADaM 分析阶段区分。不要假定 <code>CMAXSS</code>、<code>TMAXSS</code> 等是标准 CT；如项目自定义 PARAMCD，须保证定义与追溯一致。</li>
+              <li><code>ARCMAX</code> / <code>ARAUC</code> 对应明确的蓄积比语义；<code>RACMAX</code> / <code>RAAUCTAU</code> 为一般比值代码。若项目指定其他映射，按批准的 Spec 实现，不能仅凭缩写替换。</li>
+              <li><code>VZFO</code> / <code>VZFP</code> 为 Obs / Pred 的末端相表观分布容积；<code>VZFTAU</code> 使用给药间隔 AUC。它们不是 <code>Vss/F</code> 的同义词。</li>
+              <li><code>AUCPEO</code> / <code>AUCPEP</code> 区分实测与预测末端浓度的外推百分比；<code>AUCINT</code> 用于指定区间，<code>AUCTAU</code> 用于给药间隔，不能只因都是 24 h 就无条件替换。</li>
               <li><code>FLUCP</code> 表示以百分比表达的 Fluctuation%，不能把所有项目中自定义的 <code>DF</code> 都直接等同于该代码。</li>
             </ul>
             <p>参考：<a href="https://www.cdisc.org/standards/terminology/controlled-terminology" target="_blank" rel="noopener noreferrer">CDISC Controlled Terminology</a> · <a href="https://www.mycsg.in/meta_sdtm_ct_paired_master.php?codelist=C85839" target="_blank" rel="noopener noreferrer">PKPARMCD (C85839) 代码核查</a></p>
           </details>
+          <h3 id="phase-map">SAD / FE / MAD 参数对照</h3>
+          <div class="table-wrap"><table><thead><tr><th>参数</th><th>SAD / FE 单次</th><th>MAD 首剂</th><th>MAD 末剂（若达稳态）</th></tr></thead><tbody>
+          <tr><td>Cmax、Tmax</td><td>常用</td><td>常用</td><td>Css(max)、Tmax,ss</td></tr>
+          <tr><td>tlag</td><td>按需（FE 常见）</td><td>按需</td><td>非典型</td></tr>
+          <tr><td>AUClst</td><td>常用</td><td>常用</td><td>AUC0-t,ss</td></tr>
+          <tr><td>AUCinf、λz、t½、MRTinf</td><td>末端采样充分时</td><td>常因下一剂给药而无法可靠估计</td><td>末端采样充分时</td></tr>
+          <tr><td>AUC0-τ / AUC0-24</td><td>按需</td><td>常用，作为蓄积比基准</td><td>AUC0-τ,ss</td></tr>
+          <tr><td>CL/F、Vz/F</td><td>基于 AUCinf</td><td>通常不估计</td><td>CLss/F、Vz,ss/F（基于 AUCtau）</td></tr>
+          <tr><td>Css(min)、Css(av)、Ra、DF</td><td>不适用稳态定义</td><td>提供首剂比较基准</td><td>按计划分析</td></tr>
+          <tr><td>Rsq_adj、AUC_%Extrap</td><td>末端拟合与外推 QC</td><td>若进行末端拟合</td><td>末端拟合与外推 QC</td></tr>
+          </tbody></table></div>
+          <p>此表为常见 I 期 NCA 设计，不是 CDISC 强制清单。首剂采样不足以支撑末端拟合时不应强算半衰期；末剂给药不自动等于稳态。代谢物通常不能直接使用原形药剂量计算清除率与分布容积。更多 Table 与 Figure 见 <a href="/pk-analysis/">PK 分析专题</a>。</p>
           <figure class="pk-viz" data-pk-demo="curve">
             <figcaption>浓度–时间曲线 <small>点击切换要观察的参数</small></figcaption>
             <div class="pk-viz-tabs" role="group" aria-label="浓度时间图解参数切换">
@@ -110,6 +147,8 @@
             <p>通常取规定的给药前样本或 τ 时点浓度；实际采用观测值还是估算值依 SAP / PK 分析计划。<strong>Ctrough 不必然等于给药间隔内最低的 Cmin。</strong></p>
           </div>
 
+          <div class="pk-method"><div class="pk-method-title"><strong>tlag</strong><span>滞后时间（Lag Time）</span></div><div class="pk-formula">Phoenix Tlag = 首次可定量正浓度之前的观测时点</div><p>例如 0 h、1 h 为 BQL，2 h 首次可定量，按峰前 BQL→0 的示例规则，Tlag=1 h，而不是 2 h。若首次给药后采样即为正且给药时点为零，可能得到 0 h。该参数受采样频率、LLOQ 与 NCA 输入处理影响，不等于真实吸收开始时间；核对软件与 SAP 的定义。FE 常用配对 Wilcoxon 检验比较餐后/空腹。</p></div>
+          <div class="pk-method"><div class="pk-method-title"><strong>Clast / Tlast</strong><span>最后可定量浓度及对应时间</span></div><div class="pk-formula">Clast = C(Tlast)</div><p>Tlast 不是末次计划采样时点。末端 BQL 不应作为最后可定量浓度；Obs / Pred 外推均应核对其对应的时间参考。</p></div>
           <h3>2.2 先计算曲线下面积（AUC）</h3>
           <p>相邻两个时间点的面积先逐段计算，再在指定区间求和。常用方法如下：</p>
           <div class="pk-method">
@@ -192,12 +231,40 @@
             <div class="pk-formula">CL/F = Dose / AUCinf（单次给药）</div>
             <p><code>F</code> 为绝对生物利用度；血管外给药而 F 未知时，通常只能得到 CL/F，不能直接写成 CL。稳态条件下可相应使用 <code>Dose / AUCtau,ss</code> 估计 CLss/F。</p>
           </div>
+          <div class="pk-method"><div class="pk-method-title"><strong>Vz/F</strong><span>末端相表观分布容积</span></div><div class="pk-formula">Vz/F = (CL/F) / λz = Dose / (AUCinf × λz)</div><p>反映末端相表观分布特征，单位通常 L；不是实际解剖体积，也不等同于 Vss/F。口服 F 未知时只能得到表观参数。</p></div>
           <div class="pk-method">
             <div class="pk-method-title"><strong>DF</strong><span>稳态波动指数</span></div>
             <div class="pk-formula">Cavg,ss = AUCtau,ss / τ</div>
             <div class="pk-formula">DF(%) = 100 × (Cmax,ss − Cmin,ss) / Cavg,ss</div>
             <p>部分分析规定采用 <code>Ctau,ss</code> 代替 <code>Cmin,ss</code>：此时公式变为 <code>100 × (Cmax,ss − Ctau,ss) / Cavg,ss</code>。还应核对项目报告中 DF 是以百分数还是无量纲小数呈现。</p>
           </div>
+          <h3 id="steady-state">2.5 MAD 稳态参数与蓄积比</h3>
+          <p>τ（Tau）是给药间隔：QD 常为 24 h、BID 等间隔常为 12 h。ss 指 Steady State，规律给药后周期内的浓度模式重复，并非浓度恒定；是否达到稳态须有分析依据。</p>
+          <figure class="pk-viz"><figcaption>稳态一个给药间隔内的浓度曲线</figcaption>
+          <svg viewBox="0 0 640 260" role="img" aria-label="稳态峰浓度、谷浓度、平均浓度、达峰时间与 AUC 示意" style="width:100%;height:auto;display:block">
+          <title>稳态给药间隔参数示意</title>
+          <path d="M74 190 L74 150 C102 135 109 53 157 49 C216 42 265 108 338 131 C404 145 465 151 531 150 L531 190 Z" fill="#356a91" opacity=".12"/>
+          <path d="M74 150 C102 135 109 53 157 49 C216 42 265 108 338 131 C404 145 465 151 531 150" stroke="#356a91" stroke-width="3" fill="none"/>
+          <path d="M74 25 V190 H565" stroke="#70808a" fill="none"/>
+          <path d="M74 49 H157 V190 M74 150 H531 M74 115 H531" stroke="#a86c35" stroke-dasharray="5 4" fill="none"/>
+          <circle cx="157" cy="49" r="4" fill="#356a91"/><circle cx="531" cy="150" r="4" fill="#356a91"/>
+          <g font-family="system-ui,sans-serif" font-size="14" fill="#52616a"><text x="74" y="19">Concentration</text><text x="167" y="39">Css(max)</text><text x="540" y="154">Ctau</text><text x="540" y="119">Css(av)</text><text x="74" y="144" text-anchor="end">Css(min)</text><text x="157" y="208" text-anchor="middle">Tmax,ss</text><text x="74" y="232" text-anchor="middle">0</text><text x="531" y="232" text-anchor="middle">τ</text><text x="300" y="178" text-anchor="middle">AUC0–τ,ss</text><text x="315" y="249" text-anchor="middle">Time after dose</text></g></svg>
+          <p class="pk-viz-footnote">教学示意：图中恰好以区间端点为最低浓度，实际 Cmin 与 Ctau 可能不同；平均浓度线仅示意时间加权均值。</p></figure>
+          <div class="pk-method"><div class="pk-method-title"><strong>Css(max) / Tmax,ss</strong><span>稳态峰浓度与达峰时间</span></div><div class="pk-formula">Css(max) = max(Ci), 0 ≤ ti ≤ τ</div><div class="pk-formula">Tmax,ss = time at Css(max)</div><p>在规定给药间隔内选峰值，而不是从末剂后整个消除随访区间无条件取最大值。时间起点为当前参考给药。</p></div>
+
+          <div class="pk-method"><div class="pk-method-title"><strong>Css(min) / Ctau</strong><span>最低浓度与间隔末浓度</span></div><div class="pk-formula">Css(min) = min(区间内符合定义的观测浓度)</div><div class="pk-formula">Ctau = C(τ)</div><p>Phoenix 稳态 Cmin 通常在给药后至 τ 的观测中选择；Ctau 可为 τ 时点实测或按规则估计值。谷浓度 Ctrough 按研究定义取给药前或间隔末浓度。三者不应强行互换。</p></div>
+
+          <div class="pk-method"><div class="pk-method-title"><strong>Css(av) / Cavg,ss</strong><span>稳态平均浓度</span></div><div class="pk-formula">Css(av) = AUC0-τ,ss / τ</div><p>按时间加权，而非各采样点浓度的算术平均。若 τ=24 h、AUCtau=2400 h·ng/mL，则 Cavg=100 ng/mL。</p></div>
+
+          <div class="pk-method"><div class="pk-method-title"><strong>AUC0-t,ss / AUC0-τ,ss / AUC0-∞,ss</strong><span>稳态及末剂后暴露</span></div><div class="pk-formula">AUC0-t,ss = 积分至末剂后最后可定量浓度</div><div class="pk-formula">AUC0-τ,ss = 积分至当前给药间隔结束</div><div class="pk-formula">AUC0-∞,ss = AUC0-t,ss + Clast / λz</div><p>固定区间、最后可定量点及无穷外推是三个不同积分终点；末剂后 AUCinf 包含此前残留暴露，不能直接作为单次给药的 AUCinf。线性、时间不变且剂量相同条件下，稳态 AUCtau 可等于单次 AUCinf。</p></div>
+
+          <div class="pk-method"><div class="pk-method-title"><strong>CLss/F / Vz,ss/F</strong><span>稳态表观清除与末端相表观分布容积</span></div><div class="pk-formula">CLss/F = Dose / AUC0-τ,ss</div><div class="pk-formula">Vz,ss/F = (CLss/F) / λz</div><p>CLss/F 本身不依赖 λz（除非 AUCtau 实际使用末端外推）；Vz,ss/F 则依赖 λz。注意单位换算：Dose 为 mg，AUC 为 ng·h/mL 时，CL(L/h)=1000×Dose/AUC。不能把 Vz,ss/F 当作 Vss/F。</p></div>
+
+          <div class="pk-method"><div class="pk-method-title"><strong>MRTinf,ss / AUMCtau</strong><span>稳态平均驻留时间</span></div><div class="pk-formula">AUMCtau = ∫₀^τ t × C(t) dt</div><div class="pk-formula">MRTinf,ss = [AUMCtau + τ × (AUCinf,ss − AUCtau,ss)] / AUCtau,ss</div><p>上式为非输注稳态 NCA 的常见公式；恒速输注还需按模型扣除输注时间的一半，口服 MRT 包含输入时间。应采用一致的 Obs 或 Pred 计算口径，具体参数代码以给药途径、NCA 定义及 Spec 确认。</p></div>
+
+          <div class="pk-method"><div class="pk-method-title"><strong>Ra(Cmax) / Ra(AUC)</strong><span>实测蓄积比</span></div><div class="pk-formula">Ra(Cmax) = Css(max) / Cmax,first</div><div class="pk-formula">Ra(AUC) = AUC0-τ,ss / AUC0-τ,first</div><p>相同受试者、分析物、剂量及可比给药间隔，先配对再计算个体比值。QD 首剂分母可为 AUC0-24（24 h=τ）；首剂分母缺失或为 0 时不可计算。若首末剂剂量不同，是否剂量校正须预先规定。实测 Ra 不等于简化模型的理论蓄积指数 1/[1−exp(−λz×τ)]。</p></div>
+
+          <div class="sp-learning-example"><strong>手算：首剂与末剂比较（模拟）</strong><p>首剂 Cmax=100 ng/mL、AUC0-24=1200 h·ng/mL；稳态 Css(max)=250、Css(min)=50 ng/mL、AUCtau=3600 h·ng/mL，τ=24 h。</p><div class="pk-formula">Ra(Cmax)=2.5；Ra(AUC)=3；Css(av)=150 ng/mL；DF=133.33%</div><p>若口服剂量为 30 mg，CLss/F=1000×30/3600≈8.33 L/h。λz=0.05 h⁻¹ 时，Vz,ss/F≈166.67 L。先用原始精度计算，再按 Shell 舍入展示。</p></div>
         </section>
 
         <section aria-labelledby="lambda-z">
@@ -265,7 +332,7 @@
           <p>按 <strong>受试者 × 分析物 × 给药周期/分析时段</strong> 汇总拟合点数、Rsq_adj、%AUCex 等 QC 信息，再按 PARAMCD 标记是否依赖 λz 或 AUCinf。对每条参数赋分析标志（如 <code>ANL01FL</code>）及排除原因，不要整个人删除或抹掉已计算的 AVAL。</p>
           <pre><code>/* 教学伪代码：依赖分类按本项目 PARAMCD Spec 配置
    未在 SAS 实际执行，不能直接复制替代生产逻辑 */
-bad_lz = missing(lambda_z) or n_lz &lt; 3
+bad_lz = missing(lambda_z) or lambda_z &lt;= 0 or n_lz &lt; 3
          or missing(rsq_adj) or rsq_adj &lt; 0.80;
 bad_aucinf = bad_lz or
              (not missing(auc_ex_pct) and auc_ex_pct &gt; 20);
@@ -280,7 +347,7 @@ else anl01fl = 'Y';</code></pre>
           <div class="pk-formula">CV% = 100 × SD / Mean</div>
           <div class="pk-formula">GeoMean = exp[Mean(ln x)]；GeoSD = exp[SD(ln x)]</div>
           <div class="pk-formula">GeoCV% = 100 × √(exp{SD(ln x)²} − 1)</div>
-          <p>原尺度 Mean、SD、CV% 与对数尺度 GeoMean、GeoSD、GeoCV% 不可混用。几何统计仅对正数适用；<code>GeoCV%</code> 不是 <code>SD / GeoMean</code>。Tmax 常以 n、Median、Min、Max 为主，具体保留统计量见 Shell/SAP。另见 <a href="/sas-learning/pk-concentration/">PK 浓度统计量专题</a>。</p>
+          <p>原尺度 Mean、SD、CV% 与对数尺度 GeoMean、GeoSD、GeoCV% 不可混用。几何统计仅对正数适用；<code>GeoCV%</code> 不是 <code>SD / GeoMean</code>。Tmax、Tmax,ss、tlag 常以 n、Median、Min、Max 为主，具体保留统计量见 Shell/SAP。另见 <a href="/sas-learning/pk-concentration/">PK 浓度统计量专题</a>。</p>
         </section>
         <section aria-labelledby="example">
           <h2 id="example">4. 手算核对示例</h2>
@@ -300,11 +367,13 @@ else anl01fl = 'Y';</code></pre>
             <li><a href="https://onlinehelp.certara.com/phoenix/8.3/topics/NCA_parameter_formulas.htm" target="_blank" rel="noopener noreferrer">Certara Phoenix · NCA parameter formulas ↗</a></li>
             <li><a href="https://onlinehelp.certara.com/phoenix/8.3/topics/ncacomprules.htm" target="_blank" rel="noopener noreferrer">Certara Phoenix · NCA computation rules ↗</a></li>
             <li><a href="https://onlinehelp.certara.com/phoenix/8.3/topics/ncaparamformulas.htm" target="_blank" rel="noopener noreferrer">Certara Phoenix · Noncompartmental analysis ↗</a></li>
+            <li><a href="https://onlinehelp.certara.com/phoenix/8.5/Phoenix_UserDocs/NCA_Object/Discrete_(plasma)_parameters_that_are_estimated_when_at_steady-state.htm" target="_blank" rel="noopener noreferrer">Certara Phoenix 8.5 · Steady-state NCA parameters ↗</a></li>
+            <li><a href="https://onlinehelp.certara.com/phoenix/8.6/Phoenix_UserDocs/NCA_Object/Discrete_(plasma)_parameters_that_do_not_require_Lambda_Z_estimation.htm" target="_blank" rel="noopener noreferrer">Certara Phoenix 8.6 · Parameters not requiring Lambda Z ↗</a></li>
             <li><a href="https://onlinehelp.certara.com/phoenix/8.8/Phoenix_UserDocs/NCA_Object/Lambda_Z_or_Slope_Estimation_settings.htm" target="_blank" rel="noopener noreferrer">Certara Phoenix · Lambda Z estimation settings ↗</a></li>
           </ul>
         </section>
     </main>
-    <footer class="site-footer"><span><a href="/">← 返回首页</a></span><span>V0.3.9</span></footer>
+    <footer class="site-footer"><span><a href="/">← 返回首页</a></span><span>V0.3.11</span></footer>
     <a class="back-to-top" href="#top" aria-label="一键回到顶部" title="回到顶部" hidden>↑</a>
     <script>
       (() => {
