@@ -792,6 +792,48 @@
         "核查清单",
         "自动化"
       ]
+    },
+    {
+      "title": "PK 分析：从 SAD/MAD 到 Table 与 Figure",
+      "url": "/pk-analysis/",
+      "keywords": [
+        "PK",
+        "SAD",
+        "MAD",
+        "FE",
+        "Food Effect",
+        "NCA",
+        "稳态",
+        "蓄积",
+        "Ra",
+        "Css",
+        "AUCtau",
+        "Power Model",
+        "剂量比例",
+        "LSM",
+        "GLSM",
+        "GMR",
+        "CVw",
+        "90% CI",
+        "Wilcoxon",
+        "Tmax",
+        "tlag",
+        "半对数",
+        "个体图",
+        "叠加图",
+        "平均浓度",
+        "ADPC",
+        "ADPP",
+        "SAP",
+        "PKCS",
+        "PKPS",
+        "FEAS",
+        "BLQ",
+        "PROC MIXED",
+        "PROC UNIVARIATE",
+        "PROC SGPLOT",
+        "QC"
+      ]
     }
   ]
 }
