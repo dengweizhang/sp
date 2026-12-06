@@ -62,15 +62,18 @@
 <section id="oncology"><h2>07 / 肿瘤疗效：三个核心数据集如何协作？</h2><p>肿瘤项目通常需要把病灶测量、疾病反应和事件时间组织成可复现的分析链。以下是常见逻辑，不是固定的数据流。</p>
 <div class="pathway"><div style="--accent:#527e9f"><b>ADTR</b><small>Measurement · 测量层</small><p>肿瘤缩小了多少？</p><small>TU / TR → SLD、Nadir、PCHG</small></div><div style="--accent:#39816a"><b>ADRS</b><small>Response · 判定层</small><p>是否达到缓解或疾病进展？</p><small>RS / ADTR → CR、PR、SD、PD、BOR</small></div><div style="--accent:#8476a1"><b>ADTTE</b><small>Duration · 时间层</small><p>何时发生事件？疗效持续多久？</p><small>ADRS / ADSL / DS / SS 等 → AVAL、CNSR</small></div></div>
 <p>以 RECIST 1.1 为例，ADTR 可提供靶病灶测量及变化；ADRS 还需要非靶病灶、新病灶以及评价者和确认规则等信息，也可以直接采用符合 SAP 的已收集 RS 评价。ADTTE 的 OS 主要依赖生存信息，PFS 和 DOR 则可能需要疾病评价、死亡及后续治疗信息。不能把 ADTR → ADRS → ADTTE 当作所有终点的必经路径。</p>
-<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">缩写</th><th scope="col">英文全称</th><th scope="col">分析含义</th></tr></thead><tbody><tr><td>CR / PR / SD / PD</td><td>Complete Response / Partial Response / Stable Disease / Progressive Disease</td><td>完全缓解 / 部分缓解 / 疾病稳定 / 疾病进展</td></tr>
-<tr><td>BOR</td><td>Best Overall Response</td><td>最佳总体疗效；依据评价及确认规则</td></tr>
-<tr><td>ORR</td><td>Objective Response Rate</td><td>达到 CR 或 PR 的受试者比例，按规定分母</td></tr>
-<tr><td>DCR</td><td>Disease Control Rate</td><td>达到 CR、PR 或 SD 等规定类别的受试者比例</td></tr>
-<tr><td>OS</td><td>Overall Survival</td><td>从指定起点至死亡的时间</td></tr>
-<tr><td>PFS</td><td>Progression-Free Survival</td><td>从指定起点至疾病进展或死亡的时间</td></tr>
-<tr><td>DOR</td><td>Duration of Response</td><td>通常从首次达到规定缓解至进展或死亡的时间</td></tr>
-<tr><td>TTR</td><td>Time to Response</td><td>从指定起点至首次达到规定缓解的时间</td></tr>
-<tr><td>EFS</td><td>Event-Free Survival</td><td>从指定起点至方案定义事件的时间</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">缩写</th><th scope="col">英文全称</th><th scope="col">中文全称</th><th scope="col">分析含义</th></tr></thead><tbody><tr><td>CR</td><td>Complete Response</td><td>完全缓解</td><td>符合评价标准的完全缓解</td></tr>
+<tr><td>PR</td><td>Partial Response</td><td>部分缓解</td><td>符合评价标准的部分缓解</td></tr>
+<tr><td>SD</td><td>Stable Disease</td><td>疾病稳定</td><td>符合疾病稳定的评价条件</td></tr>
+<tr><td>PD</td><td>Progressive Disease</td><td>疾病进展</td><td>符合疾病进展的评价条件</td></tr>
+<tr><td>BOR</td><td>Best Overall Response</td><td>最佳总体疗效</td><td>依据评价及确认规则</td></tr>
+<tr><td>ORR</td><td>Objective Response Rate</td><td>客观缓解率</td><td>达到 CR 或 PR 的受试者比例，按规定分母</td></tr>
+<tr><td>DCR</td><td>Disease Control Rate</td><td>疾病控制率</td><td>达到 CR、PR 或 SD 等规定类别的受试者比例</td></tr>
+<tr><td>OS</td><td>Overall Survival</td><td>总生存期</td><td>从指定起点至死亡的时间</td></tr>
+<tr><td>PFS</td><td>Progression-Free Survival</td><td>无进展生存期</td><td>从指定起点至疾病进展或死亡的时间</td></tr>
+<tr><td>DOR</td><td>Duration of Response</td><td>缓解持续时间</td><td>通常从首次达到规定缓解至进展或死亡的时间</td></tr>
+<tr><td>TTR</td><td>Time to Response</td><td>至缓解时间</td><td>从指定起点至首次达到规定缓解的时间</td></tr>
+<tr><td>EFS</td><td>Event-Free Survival</td><td>无事件生存期</td><td>从指定起点至方案定义事件的时间</td></tr></tbody></table></div>
 <p><strong>三个容易遗漏的问题：</strong>区分研究者与独立评审（如 BICR）的结果；区分实际事件、未发生事件和缺失评价；明确数据截止日、连续缺失评估、后续治疗以及不同终点的删失规则。不同终点、评价标准和分析策略不得直接复用同一套衍生逻辑。</p>
 <h3>ADTTE 的最小结构示例</h3><p>以下虚构记录仅展示 PFS 的分析粒度。假设起点与终点均包含在天数中，CNSR=0 表示事件，CNSR=1 表示删失；实际项目可能采用多种非零删失编码。</p>
 <div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">USUBJID</th><th scope="col">PARAMCD</th><th scope="col">STARTDT</th><th scope="col">ADT</th><th scope="col">AVAL</th><th scope="col">CNSR</th><th scope="col">EVNTDESC</th></tr></thead><tbody><tr><td>001</td><td>PFS</td><td>01JAN2026</td><td>31JAN2026</td><td>31</td><td>0</td><td>Progression</td></tr>
