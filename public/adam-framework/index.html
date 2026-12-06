@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="以 SP 实际业务构建 ADaM 六大板块：基础、安全性、疗效、PK、PD、暴露与免疫原性；重点理解 ADTR、ADRS、ADTTE 和跨适应症终点。"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://sp.769967.xyz/adam-framework/"><link rel="stylesheet" href="/assets/style.css?v=0.3.7"><title>ADaM 知识体系：临床统计编程的六大业务板块 · SP</title>
+<style>
+#adam-framework .framework-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+#adam-framework .framework-card{display:block;text-decoration:none;color:inherit;border:1px solid #e4e8eb;border-left:3px solid var(--accent);border-radius:5px;padding:15px;background:#fff;min-width:0}
+#adam-framework .framework-card:hover{background:#f6f8f9}#adam-framework .framework-card:focus-visible{outline:2px solid #527e9f;outline-offset:2px}
+#adam-framework .framework-card small,#adam-framework .kicker{display:block;color:#65747e;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.06em}
+#adam-framework .framework-card strong{display:block;font-size:18px;margin:5px 0}
+#adam-framework .framework-card span{display:block;color:#57666e;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#adam-framework .framework-card p{font-size:13px;margin:8px 0 0}
+#adam-framework .principle{padding:13px 16px;border-left:3px solid #7895a3;background:#f7f9fa;margin:17px 0}
+#adam-framework .principle p{margin:0}
+#adam-framework .pathway{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#adam-framework .pathway>div{border:1px solid #e4e8eb;border-top:3px solid var(--accent);border-radius:5px;padding:13px;min-width:0}
+#adam-framework .pathway b{display:block;font:700 18px/1.5 system-ui,sans-serif}
+#adam-framework .pathway small{display:block;font-size:12px;color:#65747e;margin-top:6px}
+#adam-framework .pathway p{font-size:13px;margin:8px 0 0}
+#adam-framework section{scroll-margin-top:20px}
+@media(max-width:580px){#adam-framework .framework-grid,#adam-framework .pathway{grid-template-columns:1fr}}
+</style></head>
+<body><div class="shell" id="top"><header class="site-header"><a class="brand" href="/" aria-label="SP 首页">SP.</a><nav class="tool-links" aria-label="常用工具"><a href="https://xpt.769967.xyz" target="_blank" rel="noopener noreferrer">XPT ↗</a><a href="https://ct.769967.xyz" target="_blank" rel="noopener noreferrer">CT ↗</a></nav></header>
+<header class="article-header"><nav class="breadcrumb"><a href="/">首页</a> / ADaM 知识体系</nav><h1>ADaM 知识体系：临床统计编程的六大业务板块</h1><p class="article-lead">从数据集名称走向分析目的：理解每个 ADaM 在临床试验中回答什么问题、依赖哪些数据，以及最终如何支撑 TFL。</p><p>CDISC · ADaM · Clinical Statistical Programming · 2026-12-07</p></header>
+<main class="article-body" id="adam-framework">
+<section id="overview"><h2>ADaM / Knowledge Map</h2><p>学习 ADaM 不必从背诵所有数据集名称开始。先理解临床研究在回答什么问题，再看分析终点、统计方法和数据结构。以下六大板块是 SP 实践中的业务地图，不是 CDISC 官方分类；数据集可以同时服务多个板块。</p>
+<nav class="framework-grid" aria-label="六大业务板块"><a class="framework-card" style="--accent:#697985" href="#foundation"><small>01 / Subject &amp; Study Foundation</small><strong>基础与受试者信息</strong><span>ADSL · ADDS · ADDV · ADMH</span><p>谁进入了研究？哪些人可以纳入分析？</p></a>
+<a class="framework-card" style="--accent:#ab7259" href="#safety"><small>02 / Safety</small><strong>安全性</strong><span>ADAE · ADLB · ADVS · ADEG · ADPE</span><p>药物带来了哪些风险？风险如何随时间变化？</p></a>
+<a class="framework-card" style="--accent:#39816a" href="#efficacy"><small>03 / Efficacy</small><strong>疗效</strong><span>ADTR · ADRS · ADTTE · ADQS · ADFT · ADEFF</span><p>治疗是否有效？改善多少？疗效持续多久？</p></a>
+<a class="framework-card" style="--accent:#527e9f" href="#pk"><small>04 / Pharmacokinetics (PK)</small><strong>药代动力学</strong><span>ADPC · ADPP · ADNCA</span><p>药物在体内如何吸收、分布和消除？</p></a>
+<a class="framework-card" style="--accent:#8476a1" href="#pd"><small>05 / Pharmacodynamics (PD)</small><strong>药效动力学</strong><span>ADPD · ADLB · ADVS · Biomarker BDS</span><p>药物暴露产生了什么生物学或生理效应？</p></a>
+<a class="framework-card" style="--accent:#978252" href="#other"><small>06 / Exposure &amp; Other Analyses</small><strong>暴露及其他分析</strong><span>ADEX · ADCM · ADIS · ADPR</span><p>实际用了什么药？还有哪些因素影响结果解释？</p></a></nav>
+<div class="principle"><p><strong>核心思路：</strong>Protocol / SAP → Endpoint / Shell → ADaM 参数与分析记录 → TFL。数据溯源则从 TFL 经 ADaM 回到 SDTM 和原始采集。业务分类是为了理解目的，数据结构是为了实现分析。</p></div>
+<h3>CDISC 的结构分类与业务分类是两回事</h3><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">结构 / Class</th><th scope="col">分析粒度与用途</th><th scope="col">常见示例</th></tr></thead><tbody><tr><td>ADSL / SUBJECT LEVEL ANALYSIS DATASET</td><td>一位受试者一条记录，提供分析人群、治疗和协变量</td><td>ADSL</td></tr>
+<tr><td>BDS / BASIC DATA STRUCTURE</td><td>受试者 × 分析参数 × 分析时点（按需）；支持连续、分类及时间事件分析</td><td>ADLB、ADTR、ADRS、ADTTE</td></tr>
+<tr><td>OCCDS / OCCURRENCE DATA STRUCTURE</td><td>发生记录及分类层级，支持发生人数和比例等统计</td><td>ADAE、ADCM、ADMH</td></tr>
+<tr><td>ADAM OTHER</td><td>遵守 ADaM 基本原则，但不符合上述三种定义结构的分析数据集</td><td>按研究需要设计</td></tr></tbody></table></div>
+<p>依据 ADaM v2.1 §4.1.1–4.1.2、ADaMIG v1.3 §1.6、§2.3：ADSL 是 CDISC 一致性递交的必需数据集；其他数据集的命名、数量和拆分由分析需求及申办方约定决定，不要求每个 SDTM 域都有对应 ADaM。ADTTE 是 BDS 的时间事件实现，而不是第四种独立结构。</p></section>
+<section id="foundation"><span class="kicker">01 / Subject &amp; Study Foundation</span><h2>基础与受试者信息</h2><p><strong>谁进入了研究？哪些人可以纳入分析？</strong></p><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">常见数据集</th><th scope="col">典型来源</th><th scope="col">核心衍生 / 知识点</th><th scope="col">主要输出</th></tr></thead><tbody><tr><td>ADSL</td><td>DM / DS / EX 等</td><td>人群标志、随机分组、实际治疗、分层、重要日期</td><td>人群分布、基线特征、亚组分母</td></tr>
+<tr><td>ADDS</td><td>DS</td><td>研究完成、治疗终止、退出原因</td><td>受试者处置</td></tr>
+<tr><td>ADDV</td><td>DV</td><td>重要方案偏离、分析人群影响</td><td>方案偏离汇总</td></tr>
+<tr><td>ADMH</td><td>MH</td><td>既往病史、合并疾病、字典编码</td><td>病史汇总</td></tr></tbody></table></div><p>ADSL 是唯一固定名称的受试者级分析数据集，每位受试者一条记录。ADDS、ADDV、ADMH 是否独立建立取决于分析需求。分析人群的判断可能依赖这些数据，但不意味着所有关键疗效终点都应塞入 ADSL。</p></section>
+<section id="safety"><span class="kicker">02 / Safety</span><h2>安全性</h2><p><strong>药物带来了哪些风险？风险如何随时间变化？</strong></p><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">常见数据集</th><th scope="col">典型来源</th><th scope="col">核心衍生 / 知识点</th><th scope="col">主要输出</th></tr></thead><tbody><tr><td>ADAE</td><td>AE</td><td>TEAE、TRAE、SAE、AESI、严重程度、发生时间</td><td>发生率、SOC/PT、严重程度汇总</td></tr>
+<tr><td>ADLB</td><td>LB</td><td>基线、变化量、临床意义、CTCAE 分级</td><td>描述统计、Shift Table、异常汇总</td></tr>
+<tr><td>ADVS</td><td>VS</td><td>血压、脉搏、体温等变化</td><td>描述统计、异常值汇总</td></tr>
+<tr><td>ADEG</td><td>EG</td><td>QTc、PR、QRS、重复测量</td><td>QTc 绝对值及变化阈值</td></tr>
+<tr><td>ADPE</td><td>PE</td><td>体格检查结果及变化</td><td>分类汇总、异常列表</td></tr></tbody></table></div><p>ADAE 通常采用 OCCDS，实验室和生命体征等通常采用 BDS。TEAE 时间窗、基线选择、毒性分级、最差值方向以及事件合并均须依据项目定义。</p><p>延伸阅读：<a href="/bds-findings/">Findings → BDS 业务架构</a> · <a href="/ctcae-lab-grading/">CTCAE Check</a> · <a href="/c-qtc/">C-QTc 分析</a>。</p></section>
+<section id="efficacy"><span class="kicker">03 / Efficacy</span><h2>疗效</h2><p><strong>治疗是否有效？改善多少？疗效持续多久？</strong></p><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">常见数据集</th><th scope="col">典型来源</th><th scope="col">核心衍生 / 知识点</th><th scope="col">主要输出</th></tr></thead><tbody><tr><td>ADTR</td><td>TU / TR</td><td>病灶测量、靶病灶直径总和（SLD）、Nadir、变化百分比</td><td>Waterfall / Spider Plot</td></tr>
+<tr><td>ADRS</td><td>RS / ADTR 等</td><td>访视疗效、最佳总体疗效 BOR、确认缓解、应答标志</td><td>ORR、DCR、疗效分布</td></tr>
+<tr><td>ADTTE</td><td>ADRS / ADSL / DS / SS 等</td><td>事件、起始日期、事件/删失日期、CNSR、AVAL</td><td>OS、PFS、DOR、TTR；KM / Cox</td></tr>
+<tr><td>ADQS / ADFT</td><td>QS / FT</td><td>量表计分、功能测试、临床应答阈值</td><td>评分变化、应答率</td></tr>
+<tr><td>ADEFF（示例）</td><td>多个 SDTM / ADaM</td><td>综合或复合终点、跨来源分析</td><td>主要及次要疗效分析</td></tr></tbody></table></div><p>ADTR、ADRS、ADTTE 是肿瘤项目常见的三个核心分析数据集，而非所有适应症必须建立的三件套。ORR、DCR 是群体层面的比例，ADRS 通常提供受试者级应答判定，而不是把组级比例写进每位受试者的记录。</p></section>
+<section id="pk"><span class="kicker">04 / Pharmacokinetics (PK)</span><h2>药代动力学</h2><p><strong>药物在体内如何吸收、分布和消除？</strong></p><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">常见数据集</th><th scope="col">典型来源</th><th scope="col">核心衍生 / 知识点</th><th scope="col">主要输出</th></tr></thead><tbody><tr><td>ADPC</td><td>PC / EX / ADSL</td><td>浓度、实际采血时间、BLQ、分析时间点</td><td>浓度统计、浓度–时间曲线</td></tr>
+<tr><td>ADNCA</td><td>PC / EX 等</td><td>供非房室分析使用的浓度、给药及时间信息</td><td>NCA 输入</td></tr>
+<tr><td>ADPP</td><td>PP / NCA 输出</td><td>Cmax、AUC、Tmax、t½、CL/F、蓄积比</td><td>PK 参数汇总、剂量比例、FE / BE</td></tr></tbody></table></div><p>ADNCA 有专门的 CDISC 实施指南；不是每个项目都需要另建 ADNCA。实际给药与采血时间、BLQ 处理、参数可靠性及分析人群是关键。</p><p>延伸阅读：<a href="/pk-parameters/">常用 PK 参数</a> · <a href="/pk-analysis/">PK 分析</a> · <a href="/clinical-pharmacology/">临床药理学基础</a>。</p></section>
+<section id="pd"><span class="kicker">05 / Pharmacodynamics (PD)</span><h2>药效动力学</h2><p><strong>药物暴露产生了什么生物学或生理效应？</strong></p><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">常见数据集</th><th scope="col">典型来源</th><th scope="col">核心衍生 / 知识点</th><th scope="col">主要输出</th></tr></thead><tbody><tr><td>ADPD（示例）</td><td>LB / VS / FT 等</td><td>药效指标、Emax（如适用）、效应持续时间、AUEC</td><td>效应–时间曲线、剂量–效应</td></tr>
+<tr><td>ADLB / ADVS</td><td>LB / VS</td><td>生物标志物、血糖、血压、体重</td><td>变化量、变化百分比、达标率</td></tr>
+<tr><td>专用 E-R 数据集</td><td>ADPC + PD 或疗效数据</td><td>暴露与效应配对、时间匹配、模型协变量</td><td>暴露–效应分析</td></tr></tbody></table></div><p>PD 指药效动力学，不等于疾病疗效；同一生物标志物既可能是 PD 指标，也可能是正式疗效终点。是否独立建立 ADPD 取决于分析目的，不能机械地把所有 PD 数据放进一个域。</p></section>
+<section id="other"><span class="kicker">06 / Exposure &amp; Other Analyses</span><h2>暴露及其他分析</h2><p><strong>实际用了什么药？还有哪些因素影响结果解释？</strong></p><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">常见数据集</th><th scope="col">典型来源</th><th scope="col">核心衍生 / 知识点</th><th scope="col">主要输出</th></tr></thead><tbody><tr><td>ADEX</td><td>EX / EC</td><td>实际剂量、累积剂量、疗程、剂量强度、依从性</td><td>暴露、剂量调整及中断</td></tr>
+<tr><td>ADCM</td><td>CM</td><td>既往/合并用药、救援用药、后续抗肿瘤治疗</td><td>用药汇总、疗效删失或伴发事件输入</td></tr>
+<tr><td>ADIS</td><td>IS</td><td>ADA、NAb、基线抗体状态、治疗诱导/增强</td><td>免疫原性发生率、滴度、与 PK/疗效关联</td></tr>
+<tr><td>ADPR</td><td>PR</td><td>手术、操作、其他治疗过程</td><td>操作汇总或终点支持</td></tr></tbody></table></div><p>这一板块是配套分析而不是剩余数据的集合。免疫原性在生物制品研究中可能是独立的大板块；暴露可能同时支持安全性、PK 和疗效。ADIS 的 ADA 指 anti-drug antibodies，而不是 ADaM 数据集名称。</p></section>
+<section id="oncology"><h2>07 / 肿瘤疗效：三个核心数据集如何协作？</h2><p>肿瘤项目通常需要把病灶测量、疾病反应和事件时间组织成可复现的分析链。以下是常见逻辑，不是固定的数据流。</p>
+<div class="pathway"><div style="--accent:#527e9f"><b>ADTR</b><small>Measurement · 测量层</small><p>肿瘤缩小了多少？</p><small>TU / TR → SLD、Nadir、PCHG</small></div><div style="--accent:#39816a"><b>ADRS</b><small>Response · 判定层</small><p>是否达到缓解或疾病进展？</p><small>RS / ADTR → CR、PR、SD、PD、BOR</small></div><div style="--accent:#8476a1"><b>ADTTE</b><small>Duration · 时间层</small><p>何时发生事件？疗效持续多久？</p><small>ADRS / ADSL / DS / SS 等 → AVAL、CNSR</small></div></div>
+<p>以 RECIST 1.1 为例，ADTR 可提供靶病灶测量及变化；ADRS 还需要非靶病灶、新病灶以及评价者和确认规则等信息，也可以直接采用符合 SAP 的已收集 RS 评价。ADTTE 的 OS 主要依赖生存信息，PFS 和 DOR 则可能需要疾病评价、死亡及后续治疗信息。不能把 ADTR → ADRS → ADTTE 当作所有终点的必经路径。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">缩写</th><th scope="col">英文全称</th><th scope="col">分析含义</th></tr></thead><tbody><tr><td>CR / PR / SD / PD</td><td>Complete Response / Partial Response / Stable Disease / Progressive Disease</td><td>完全缓解 / 部分缓解 / 疾病稳定 / 疾病进展</td></tr>
+<tr><td>BOR</td><td>Best Overall Response</td><td>最佳总体疗效；依据评价及确认规则</td></tr>
+<tr><td>ORR</td><td>Objective Response Rate</td><td>达到 CR 或 PR 的受试者比例，按规定分母</td></tr>
+<tr><td>DCR</td><td>Disease Control Rate</td><td>达到 CR、PR 或 SD 等规定类别的受试者比例</td></tr>
+<tr><td>OS</td><td>Overall Survival</td><td>从指定起点至死亡的时间</td></tr>
+<tr><td>PFS</td><td>Progression-Free Survival</td><td>从指定起点至疾病进展或死亡的时间</td></tr>
+<tr><td>DOR</td><td>Duration of Response</td><td>通常从首次达到规定缓解至进展或死亡的时间</td></tr>
+<tr><td>TTR</td><td>Time to Response</td><td>从指定起点至首次达到规定缓解的时间</td></tr>
+<tr><td>EFS</td><td>Event-Free Survival</td><td>从指定起点至方案定义事件的时间</td></tr></tbody></table></div>
+<p><strong>三个容易遗漏的问题：</strong>区分研究者与独立评审（如 BICR）的结果；区分实际事件、未发生事件和缺失评价；明确数据截止日、连续缺失评估、后续治疗以及不同终点的删失规则。不同终点、评价标准和分析策略不得直接复用同一套衍生逻辑。</p>
+<h3>ADTTE 的最小结构示例</h3><p>以下虚构记录仅展示 PFS 的分析粒度。假设起点与终点均包含在天数中，CNSR=0 表示事件，CNSR=1 表示删失；实际项目可能采用多种非零删失编码。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">USUBJID</th><th scope="col">PARAMCD</th><th scope="col">STARTDT</th><th scope="col">ADT</th><th scope="col">AVAL</th><th scope="col">CNSR</th><th scope="col">EVNTDESC</th></tr></thead><tbody><tr><td>001</td><td>PFS</td><td>01JAN2026</td><td>31JAN2026</td><td>31</td><td>0</td><td>Progression</td></tr>
+<tr><td>002</td><td>PFS</td><td>01JAN2026</td><td>20FEB2026</td><td>51</td><td>1</td><td>Last adequate assessment</td></tr></tbody></table></div>
+<p>通常每位受试者每个分析终点一条记录（存在多套分析定义时需要进一步区分）。DOR 的分析人群可能仅限符合缓解定义的受试者；未发生事件不等于没有分析记录。KM 曲线、Log-rank 检验、Cox 模型通常以此类时间事件数据为基础。</p>
+<h3>从肿瘤扩展到其他适应症</h3><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">适应症 / 研究方向</th><th scope="col">常见疗效终点</th><th scope="col">可能的数据集</th></tr></thead><tbody><tr><td>2 型糖尿病</td><td>HbA1c 变化、达标率</td><td>ADLB / ADEFF</td></tr>
+<tr><td>超重 / 肥胖</td><td>体重百分比变化、减重 ≥5% 等应答</td><td>ADVS / ADEFF</td></tr>
+<tr><td>精神 / 神经疾病</td><td>量表总分变化、缓解率、功能改善</td><td>ADQS / ADFT</td></tr>
+<tr><td>呼吸系统疾病</td><td>FEV1 变化、急性加重</td><td>ADRE / ADCE / ADTTE</td></tr>
+<tr><td>感染性疾病</td><td>病原学清除、临床治愈</td><td>ADMB / ADRS 或专用 BDS</td></tr>
+<tr><td>心血管疾病</td><td>MACE、住院、事件复发</td><td>ADCE / ADTTE</td></tr></tbody></table></div>
+<p>同一数据集可用于多个目的。ADLB 在安全性分析中可能用于肝功能异常，在糖尿病疗效分析中则可能用于 HbA1c。ADTTE 同样可用于首次 AESI 或安全事件时间。ADQS 的分类还取决于量表用途，例如生活质量可属于疗效，C-SSRS 常用于安全性监测。</p>
+<h3>按需扩展的分析数据集</h3><p>ADTU（病灶识别支持）、ADTS（肿瘤大小）、ADEFF 或 ADEFFSUM（综合疗效）、ADINTEV（伴发事件）均可作为项目自定义设计示例，并非 CDISC 要求独立建立的标准数据集名称。是否拆分取决于分析粒度、可追溯性、复用性和 SAP 的 estimand 策略。伴发事件不等同于缺失数据；例如救援用药或治疗中止需要根据所选策略处理，而不是一律删失。</p></section>
+<section id="learning"><h2>08 / SP 学习路线与横向能力</h2><p>六大板块之外，真正可迁移的能力是分析参数设计、时间窗与基线、分析记录选择、缺失数据与删失、统计方法及 QC。</p><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">学习阶段</th><th scope="col">业务重点</th><th scope="col">应能独立完成</th></tr></thead><tbody><tr><td>基础</td><td>ADSL、ADAE、ADLB、ADVS、ADEG</td><td>分析人群、TEAE、基线、CHG、Shift、分母与去重</td></tr>
+<tr><td>临床药理</td><td>ADEX、ADPC、ADPP、PD、ADIS</td><td>暴露、BLQ、实际时间、PK 参数及免疫原性</td></tr>
+<tr><td>疗效进阶</td><td>ADTR、ADRS、ADTTE、ADQS、ADFT</td><td>RECIST、BOR、ORR、删失、KM、量表计分与应答</td></tr>
+<tr><td>跨适应症与注册</td><td>复合终点、Estimand、敏感性分析</td><td>ANCOVA、MMRM、Cox、伴发事件、缺失处理及结果复现</td></tr></tbody></table></div>
+<p>这是一条建议路线，不是岗位晋升的固定顺序。针对肿瘤项目可优先学习 ADTR、ADRS、ADTTE；针对慢病项目则可能先学习纵向连续终点与分类应答。免疫原性、暴露–效应、亚组分析、综合分析（ISS/ISE）及模型输入可在具体研究中单独扩展。</p>
+<div class="principle"><p><strong>从 Shell 反推 Spec：</strong>先确认临床终点、分析人群、统计方法、分母和分析记录；再确定 PARAM、AVAL/AVALC、时间变量、分析标志及来源追溯。避免为了让每个 SDTM 域都有对应 ADaM 而创建没有实际分析用途的数据集。</p></div>
+<p>延伸阅读：<a href="/clinical-statistics/">临床试验统计学基础</a> · <a href="/adam-imputation/">ADaM 填补与衍生方法</a> · <a href="/indication-interview/">理解临床试验适应症</a>。</p></section>
+<section id="refs"><h2>09 / 参考资料与边界</h2><ol><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/adam">Analysis Data Model v2.1</a>（2009），§3.1、§4.1.1–4.2.2：分析就绪、溯源、数据集数量及命名。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/adam">ADaMIG v1.3</a>（2021），§1.3、§1.6、§2.3、§3.3.6：结构及时间事件变量。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/adam">OCCDS IG v1.1</a>（2021），§1.1、§2.1；The ADaM Basic Data Structure for Time-to-Event Analyses v1.0（2012）；ADNCA IG v1.0（2021），后两项为延伸阅读。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/sdtmig">SDTMIG v3.4</a>（2021），§6.3.9–6.3.12；<a href="https://www.cdisc.org/standards/foundational/qrs">QRS Supplements</a>。</li><li>延伸阅读：<a href="https://www.cdisc.org/standards/therapeutic-areas">CDISC Therapeutic Area User Guides</a>；RECIST 1.1 原始指南（Eisenhauer 等，2009）。</li></ol><p>本文六大业务板块、示例数据集名称、学习路线及终点映射为学习性整理，并非官方标准或完整的数据集规范。实际实现应以项目采用的标准版本、Protocol、SAP、Shell、Spec、评价标准和递交要求为准。本文示例均为虚构，不包含项目数据，也不是可直接使用的衍生程序。</p></section>
+</main><footer class="site-footer"><span>by dw · 2026-12-07</span><a href="#top">Back to top ↑</a><span>V0.3.11</span></footer></div></body></html>
