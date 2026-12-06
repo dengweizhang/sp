@@ -874,7 +874,7 @@
       ]
     },
     {
-      "title": "从 C-SSRS 理解 QS → ADaM：为什么不同 QSTESTCD 可以对应同一个 PARAM",
+      "title": "C-SSRS 量表详解：自杀意念、意念强度与自杀行为",
       "url": "/c-ssrs/",
       "keywords": [
         "C-SSRS",
@@ -907,7 +907,21 @@
         "评估区间",
         "基线",
         "映射",
-        "QC"
+        "QC",
+        "Frequency",
+        "Duration",
+        "Controllability",
+        "Deterrents",
+        "Reasons for Ideation",
+        "Actual Attempt",
+        "Interrupted Attempt",
+        "Aborted Attempt",
+        "Potential Lethality",
+        "Most Severe Ideation",
+        "意念强度",
+        "自杀行为",
+        "量表评分",
+        "英文术语"
       ]
     }
   ]
