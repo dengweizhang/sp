@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="研读 SDTMIG v3.4 的 TU、TR、RS 与 ADaMIG v1.3 BDS/TTE：RECIST 1.1、靶病灶、Nadir、RELREC、BOR、ORR、PFS、OS、DOR 与完整虚构案例。"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://sp.769967.xyz/oncology-efficacy/"><link rel="stylesheet" href="/assets/style.css?v=0.3.7"><title>肿瘤疗效分析：从 SDTMIG 的 TU / TR / RS 到 ADaM 的 ADTR / ADRS / ADTTE · SP</title>
+<style>
+#efficacy .map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#efficacy .map>div{border:1px solid #e4e8eb;border-top:3px solid var(--accent);padding:14px;border-radius:5px;min-width:0}
+#efficacy .map a{display:block;color:var(--accent);font:700 21px/1.4 system-ui,sans-serif;text-decoration:none}
+#efficacy .map small{display:block;font-size:12px;color:#65747e;line-height:1.65}
+#efficacy .map p{font-size:13px;margin:8px 0 0}
+#efficacy .note{padding:13px 16px;border-left:3px solid #7895a3;background:#f7f9fa;margin:16px 0}
+#efficacy .note p{margin:0}
+#efficacy .source{font-size:12px;color:#65747e}
+#efficacy figure{border:1px solid #e4e8eb;border-radius:5px;margin:18px 0;padding:12px}
+#efficacy svg{display:block;width:100%;max-width:660px;height:auto;margin:auto}
+#efficacy figcaption{font-size:12px;color:#65747e;line-height:1.6;margin-top:8px}
+#efficacy section{scroll-margin-top:20px}
+@media(max-width:580px){#efficacy .map{grid-template-columns:1fr}}
+</style></head><body><div class="shell" id="top"><header class="site-header"><a class="brand" href="/" aria-label="SP 首页">SP.</a><nav class="tool-links" aria-label="常用工具"><a href="https://xpt.769967.xyz" target="_blank" rel="noopener noreferrer">XPT ↗</a><a href="https://ct.769967.xyz" target="_blank" rel="noopener noreferrer">CT ↗</a></nav></header>
+<header class="article-header"><nav class="breadcrumb"><a href="/">首页</a> / 肿瘤疗效分析</nav><h1>肿瘤疗效分析：从 SDTMIG 的 TU / TR / RS 到 ADaM 的 ADTR / ADRS / ADTTE</h1><p class="article-lead">像研究 QS 一样，先理解临床概念和原始采集，再逐个研读 CDISC 数据域，最后把病灶、疾病反应和事件时间连接成可追溯的分析链。</p><p>SDTMIG v3.4 · ADaMIG v1.3 · RECIST 1.1 · 2026-12-07</p></header>
+<main class="article-body" id="efficacy"><details class="toc-inline"><summary>本页目录</summary><nav><a href="#sources">01. 三类规则与阅读地图</a><a href="#recist">02. RECIST 1.1 的临床概念</a><a href="#tu">03. TU：病灶识别</a><a href="#tr">04. TR：病灶测量</a><a href="#rs">05. RS：疾病反应</a><a href="#links">06. RELREC 与评价者</a><a href="#adtr">07. ADTR：从测量到分析参数</a><a href="#adrs">08. ADRS：从访视反应到 BOR</a><a href="#adtte">09. ADTTE：事件和删失</a><a href="#qc">10. TFL、QC 与其他适应症</a><a href="#refs">11. 参考资料与边界</a></nav></details>
+<section id="sources"><h2>01. 三类规则与阅读地图</h2>
+<p>肿瘤疗效不是一个数据域。病灶的身份、每次测量、评价者对疾病的判断、用于统计的终点，处于不同层次。本文以实体瘤 RECIST 1.1 为主线，不将其推广为所有肿瘤或其他适应症的统一疗效规则。</p>
+<div class="map"><div style="--accent:#527e9f"><a href="#tu">TU</a><small>Tumor/Lesion Identification<br>肿瘤/病灶识别</small><p>这是什么病灶？</p><a href="#adtr">ADTR</a><small>病灶测量与分析参数</small></div><div style="--accent:#39816a"><a href="#tr">TR</a><small>Tumor/Lesion Results<br>肿瘤/病灶结果</small><p>病灶如何变化？</p><a href="#adrs">ADRS</a><small>访视反应、最佳总体疗效</small></div><div style="--accent:#8476a1"><a href="#rs">RS</a><small>Disease Response and Clin Classification<br>疾病反应与临床分类</small><p>疾病是否缓解或进展？</p><a href="#adtte">ADTTE</a><small>至事件时间及删失</small></div></div>
+<p class="source">以上是阅读导航而非一一对应的来源映射。TU、TR 可共同支持 ADTR；RS 可直接支持 ADRS；ADTTE 还依赖其他来源。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">资料</th><th scope="col">主要解决的问题</th><th scope="col">建议阅读位置</th></tr></thead><tbody><tr><td>RECIST 1.1</td><td>临床评价标准：什么是靶病灶、PR、PD？</td><td>EORTC RECIST 指南与澄清</td></tr>
+<tr><td>SDTMIG v3.4</td><td>如何标准化已识别、测量及评价的数据？</td><td>§6.3.12.1 TU（344–349页）；§6.3.12.2 TR（350–353页）；§6.3.12.3 示例（353–357页）；§6.3.9.3.1 RS（332–335页）</td></tr>
+<tr><td>ADaMIG v1.3</td><td>如何组织可直接分析的数据并保持追溯？</td><td>§1.5.2；§2.2；§3.3.4–3.3.6；§3.3.9；§4.2、§4.5</td></tr>
+<tr><td>专项补充指南</td><td>具体肿瘤评价与分析实现示例</td><td>RECIST 1.1 RS Supplement；ADaM Oncology Examples v1.0；BDS for TTE Analyses v1.0</td></tr></tbody></table></div>
+<div class="note"><p><strong>阅读边界：</strong>基础 IG 的相关正文已核对。RECIST 1.1 RS Supplement 和 2025 年 ADaM Oncology Examples 的官方详情页已确认，但全文须登录，当前未取得；TTE 专项文档也只确认官方介绍，未研读全文。下文的 ADTR/ADRS/ADTTE 实现为基于基础 IG 和公开临床规则的教学设计，不宣称是专项指南原例。</p></div>
+</section>
+<section id="recist"><h2>02. RECIST 1.1：先理解在评价什么</h2><p>RECIST（Response Evaluation Criteria in Solid Tumors，实体瘤疗效评价标准）是临床评价准则；它与 CDISC 的关系，类似具体量表的评分规则与 QS 数据标准的关系。RECIST 规定怎么判断疾病变化，CDISC 则规定怎么表达数据。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">术语</th><th scope="col">中文</th><th scope="col">理解</th></tr></thead><tbody><tr><td>Target Lesion (TL)</td><td>靶病灶</td><td>基线选定的可测量、具有代表性的病灶；通常总计不超过5个，每个器官不超过2个</td></tr>
+<tr><td>Non-target Lesion (NTL)</td><td>非靶病灶</td><td>其他疾病部位，包括不能按靶病灶方式测量的病灶；主要进行定性评价</td></tr>
+<tr><td>New Lesion (NL)</td><td>新病灶</td><td>随访中新出现、明确为恶性的新病灶可提示进展；可疑者需按准则评估</td></tr>
+<tr><td>SLD / SOD</td><td>靶病灶直径总和</td><td>各靶病灶适用直径的合计；非淋巴结通常长径，病理淋巴结按短径</td></tr>
+<tr><td>Baseline</td><td>基线</td><td>评价缓解幅度的参考值</td></tr>
+<tr><td>Nadir</td><td>最低值</td><td>研究期间截至相应评价时点的最小有效直径总和，包括基线（若为最小值）</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">反应</th><th scope="col">英文 / 中文</th><th scope="col">靶病灶判断的核心概念</th></tr></thead><tbody><tr><td>CR</td><td>Complete Response / 完全缓解</td><td>病灶消失，病理淋巴结短径须小于10 mm</td></tr>
+<tr><td>PR</td><td>Partial Response / 部分缓解</td><td>相对于基线的直径总和减少至少30%</td></tr>
+<tr><td>SD</td><td>Stable Disease / 疾病稳定</td><td>未达到缓解或进展条件，需考虑相应参考值及评价要求</td></tr>
+<tr><td>PD</td><td>Progressive Disease / 疾病进展</td><td>直径总和相对Nadir增加至少20%，且绝对增加至少5 mm</td></tr>
+<tr><td>NE</td><td>Not Evaluable / 不可评价</td><td>可用信息不足以按准则完成评价</td></tr></tbody></table></div>
+<p>上表主要描述靶病灶评价的基本逻辑，不是完整的总体反应算法。总体反应还要综合非靶病灶的明确进展和新病灶。PR、PD 使用不同参考值：前者通常看基线，后者看Nadir。淋巴结、病灶分裂合并、微小病灶、复现病灶和既往已确认缓解等有专门处理规则；不能只用两个百分比编写通用 RECIST 判定器。</p>
+<p class="source">临床依据：<a href="https://recist.eortc.org/recist-1-1/">EORTC RECIST 1.1 Guidelines &amp; Clarifications</a>。本节为临床概念摘要，不是完整准则。</p></section>
+<section id="tu"><h2>03. TU：Tumor/Lesion Identification · 病灶识别</h2><p>SDTMIG §6.3.12.1 的核心是对病灶赋予稳定身份。每位受试者、每个评价者/医疗评价者所识别的独立病灶，通常建立一条识别记录，而不是每次访视重复一条 TU。初次识别多发生在筛选/基线；新病灶、病灶分裂或重新建立基线等情况可产生后续记录。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">变量</th><th scope="col">英文名称或含义</th><th scope="col">编程理解</th></tr></thead><tbody><tr><td>TUSEQ</td><td>Sequence Number</td><td>TU 的源记录序号，不等于病灶编号</td></tr>
+<tr><td>TULNKID</td><td>Link ID</td><td>病灶身份标识，用于与 TRLNKID 关联</td></tr>
+<tr><td>TUTESTCD / TUTEST</td><td>Tumor/Lesion Identification Test Code / Name</td><td>识别项目，如 TUMIDENT / Tumor Identification</td></tr>
+<tr><td>TUORRES / TUSTRESC</td><td>Original / Standardized Result</td><td>记录 TARGET、NON-TARGET、NEW 等分类</td></tr>
+<tr><td>TULOC / TULAT</td><td>Location / Laterality</td><td>解剖部位及侧别</td></tr>
+<tr><td>TUMETHOD</td><td>Method</td><td>识别方式，例如 CT SCAN、MRI</td></tr>
+<tr><td>TUEVAL / TUEVALID</td><td>Evaluator / Evaluator Identifier</td><td>评价者角色及进一步标识</td></tr>
+<tr><td>TUDTC / VISIT</td><td>Date/Time / Visit</td><td>初次识别的时间及访视</td></tr></tbody></table></div>
+<h3>一个贯穿全文的虚构病例</h3><p>受试者 001 于 2026-01-01 完成基线影像，01-05 随机化。假设研究者识别两个非淋巴结靶病灶、一个非靶病灶；后续访视追踪同一组病灶，不出现明确新病灶。以下所有数据表均是删减列的教学片段，不是可直接递交的完整 XPT。变量值应按项目采用的 CT/oncology codetable 校验。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">TUSEQ</th><th scope="col">TULNKID</th><th scope="col">TUTESTCD</th><th scope="col">TUSTRESC</th><th scope="col">TULOC</th><th scope="col">TUDTC</th></tr></thead><tbody><tr><td>1</td><td>T01</td><td>TUMIDENT</td><td>TARGET</td><td>LIVER</td><td>2026-01-01</td></tr>
+<tr><td>2</td><td>T02</td><td>TUMIDENT</td><td>TARGET</td><td>LUNG</td><td>2026-01-01</td></tr>
+<tr><td>3</td><td>NT01</td><td>TUMIDENT</td><td>NON-TARGET</td><td>LUNG</td><td>2026-01-01</td></tr></tbody></table></div>
+<p>两条靶病灶和一条非靶病灶并不因为后续三个访视而变成12条 TU。病灶编号是后续 TR 的连接点，不能每次评估重新按测量顺序编号。</p><p class="source">依据：SDTMIG v3.4 §6.3.12.1 Assumptions 1–3。</p></section>
+<section id="tr"><h2>04. TR：Tumor/Lesion Results · 病灶测量</h2><p>TU 解决身份，TR 解决每次评估的结果。同一病灶可以有多时点、多测量项目、多评价者记录；还可能包含已采集的靶病灶汇总测量。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">变量</th><th scope="col">含义</th><th scope="col">编程理解</th></tr></thead><tbody><tr><td>TRSEQ</td><td>Sequence Number</td><td>TR 源记录标识</td></tr>
+<tr><td>TRLNKID</td><td>Link ID</td><td>单个病灶对应 TULNKID；汇总多病灶时并非一定有单个病灶 ID</td></tr>
+<tr><td>TRLNKGRP</td><td>Link Group ID</td><td>一组测量或评估结果对应 RS 的评价组</td></tr>
+<tr><td>TRGRPID</td><td>Group ID</td><td>域内相关记录分组，不能直接替代 LNKID 或 LNKGRP</td></tr>
+<tr><td>TRTESTCD / TRTEST</td><td>测量项目代码 / 名称</td><td>DIAMETER、SUMDIAM、TUMSTATE 等</td></tr>
+<tr><td>TRORRES / TRORRESU</td><td>原始结果 / 单位</td><td>保留收集事实</td></tr>
+<tr><td>TRSTRESC / TRSTRESN / TRSTRESU</td><td>标准字符值 / 数值 / 单位</td><td>用于表达标准化结果</td></tr>
+<tr><td>TRSTAT / TRREASND</td><td>完成状态 / 未完成原因</td><td>区分未评估与真实零值</td></tr>
+<tr><td>TRMETHOD / TREVAL / TREVALID</td><td>测量方式 / 评价者 / 标识</td><td>多评价者记录不能任意混合</td></tr>
+<tr><td>TRACPTFL</td><td>Accepted Record Flag</td><td>独立评价者提供的接受标志；不是申办方分析选择标志</td></tr>
+<tr><td>TRDTC / VISIT</td><td>评估日期 / 访视</td><td>实际日期与访视分开保留</td></tr></tbody></table></div>
+<h3>常见 TRTESTCD（IG 示例中的项目）</h3><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">TRTESTCD</th><th scope="col">英文概念</th><th scope="col">中文</th></tr></thead><tbody><tr><td>DIAMETER</td><td>Diameter</td><td>直径</td></tr>
+<tr><td>SUMDIAM</td><td>Sum of Diameter</td><td>直径总和</td></tr>
+<tr><td>SUMNLNLD</td><td>Sum Diameters of Non Lymph Node Tumors</td><td>非淋巴结病灶直径总和</td></tr>
+<tr><td>TUMSTATE</td><td>Tumor State</td><td>病灶状态</td></tr>
+<tr><td>LNSTATE</td><td>Lymph Nodes State</td><td>淋巴结状态</td></tr>
+<tr><td>PCBSD</td><td>Percent Change From Baseline in Sum of Diameters</td><td>直径总和较基线变化百分比</td></tr>
+<tr><td>PCNSD</td><td>Percent Change From Nadir in Sum of Diameters</td><td>直径总和较最低值变化百分比</td></tr>
+<tr><td>ACNSD</td><td>Absolute Change Nadir</td><td>较最低值的绝对变化</td></tr></tbody></table></div>
+<p>这些是 SDTMIG 示例出现的术语，不是完整 CT 列表；TRTEST 的具体拼写及可用结果值应查项目版本的 Oncology codetable。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">TRSEQ</th><th scope="col">VISIT</th><th scope="col">TRLNKID</th><th scope="col">TRLNKGRP</th><th scope="col">TRTESTCD</th><th scope="col">TRSTRESC</th><th scope="col">TRSTRESN</th></tr></thead><tbody><tr><td>1</td><td>Screening</td><td>T01</td><td>A1</td><td>DIAMETER</td><td>60</td><td>60</td></tr>
+<tr><td>2</td><td>Screening</td><td>T02</td><td>A1</td><td>DIAMETER</td><td>40</td><td>40</td></tr>
+<tr><td>3</td><td>Screening</td><td>NT01</td><td>A1</td><td>TUMSTATE</td><td>PRESENT</td><td>—</td></tr>
+<tr><td>4</td><td>Week 4</td><td>T01</td><td>A2</td><td>DIAMETER</td><td>40</td><td>40</td></tr>
+<tr><td>5</td><td>Week 4</td><td>T02</td><td>A2</td><td>DIAMETER</td><td>25</td><td>25</td></tr>
+<tr><td>6</td><td>Week 4</td><td>NT01</td><td>A2</td><td>TUMSTATE</td><td>PRESENT</td><td>—</td></tr>
+<tr><td>7</td><td>Week 8</td><td>T01</td><td>A3</td><td>DIAMETER</td><td>35</td><td>35</td></tr>
+<tr><td>8</td><td>Week 8</td><td>T02</td><td>A3</td><td>DIAMETER</td><td>25</td><td>25</td></tr>
+<tr><td>9</td><td>Week 8</td><td>NT01</td><td>A3</td><td>TUMSTATE</td><td>PRESENT</td><td>—</td></tr>
+<tr><td>10</td><td>Week 12</td><td>T01</td><td>A4</td><td>DIAMETER</td><td>45</td><td>45</td></tr>
+<tr><td>11</td><td>Week 12</td><td>T02</td><td>A4</td><td>DIAMETER</td><td>33</td><td>33</td></tr>
+<tr><td>12</td><td>Week 12</td><td>NT01</td><td>A4</td><td>TUMSTATE</td><td>PRESENT</td><td>—</td></tr></tbody></table></div>
+<p>数值测量单位均为 mm，示例日期见后文。假设所有测量来自同一研究者，且原始系统未提供 SUMDIAM 或百分比。</p>
+<div class="note"><p><strong>IG 的关键边界（§6.3.12.2 Assumption 3）：</strong>TR 可以容纳已经由 CRF、采集系统或外部评价者提供的 SUMDIAM、PCBSD、PCNSD 等结果，但不应为了统计分析而由申办方补造未收集的测试记录。这些分析衍生放在 ADaM。不能因为 CT 有某个 TESTCD，就认定 SDTM 必须做这个衍生。</p></div>
+<p>另一个特殊例子是 IG Assumption 4：当适用规则规定某个仍可见但太小而无法测量的病灶使用 5 mm 时，TRORRES 可保留 TOO SMALL TO MEASURE，TRSTRESC/TRSTRESN 表达标准化数值5。不要把所有空值、消失病灶或 NOT DONE 一律填成5。标准化同一条采集结果与新增未采集分析记录是不同操作。</p>
+<p>研读原例也要保持核对意识：§6.3.12.3 第357页 TR 示例的 PCBSD 行原始值为 −50、标准字符值为 −60、标准数值为 −50，存在内部不一致；本文不据此重写或推定官方规则。生产中应依据实际数据、确认规则及可追溯处理，而不是照抄示例中的冲突值。</p></section>
+<section id="rs"><h2>05. RS：Disease Response and Clin Classification · 疾病反应与临床分类</h2><p>RS 不仅用于肿瘤，也用于临床分类量表。SDTMIG §6.3.9.3 将疾病反应与临床分类分别讨论。肿瘤评价标准以 RSCAT 区分，不应把不同标准下的 PR、PD 当作无条件可合并的概念。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">变量</th><th scope="col">含义</th><th scope="col">编程理解</th></tr></thead><tbody><tr><td>RSSEQ</td><td>Sequence Number</td><td>评价源记录标识</td></tr>
+<tr><td>RSTESTCD / RSTEST</td><td>评价项目</td><td>靶病灶反应、非靶病灶反应、总体反应等</td></tr>
+<tr><td>RSCAT</td><td>Category</td><td>采用的反应标准，例如 RECIST 1.1</td></tr>
+<tr><td>RSORRES / RSSTRESC / RSSTRESN</td><td>原始 / 标准结果</td><td>CR、PR、SD、PD、NE 等；字符分类通常不需要数值标准结果</td></tr>
+<tr><td>RSLNKID / RSLNKGRP</td><td>Link ID / Link Group ID</td><td>关联支持此次反应的数据</td></tr>
+<tr><td>RSEVAL / RSEVALID</td><td>Evaluator / Evaluator Identifier</td><td>区分研究者、独立评价者及同角色不同评价者</td></tr>
+<tr><td>RSACPTFL</td><td>Accepted Record Flag</td><td>由独立评价者提供的接受标志</td></tr>
+<tr><td>RSSTAT / RSREASND</td><td>完成状态 / 未完成原因</td><td>未完成评价和已评价但不可评价需要区分</td></tr>
+<tr><td>RSDTC / VISIT</td><td>日期 / 访视</td><td>评价时间；不一定与每条影像测量日期相同</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">RSTESTCD</th><th scope="col">英文名称</th><th scope="col">中文</th></tr></thead><tbody><tr><td>TRGRESP</td><td>Target Response</td><td>靶病灶反应</td></tr>
+<tr><td>NTRGRESP</td><td>Non-target Response</td><td>非靶病灶反应</td></tr>
+<tr><td>OVRLRESP</td><td>Overall Response</td><td>总体反应</td></tr>
+<tr><td>NEWLPROG</td><td>New Lesion</td><td>新病灶评价</td></tr>
+<tr><td>SYMPTDTR</td><td>Symptomatic Deterioration</td><td>症状恶化（方案定义评价时）</td></tr></tbody></table></div>
+<p>上表代码来自 SDTMIG §6.3.9.3.1 的假设及例子。每个测试的允许结果、具体类别及编码须结合对应评价标准和 CT；例如 NEWLPROG 并不天然是简单 Y/N。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">RSSEQ</th><th scope="col">VISIT</th><th scope="col">RSLNKGRP</th><th scope="col">RSTESTCD</th><th scope="col">RSSTRESC</th><th scope="col">RSDTC</th></tr></thead><tbody><tr><td>1</td><td>Week 4</td><td>A2</td><td>TRGRESP</td><td>PR</td><td>2026-02-05</td></tr>
+<tr><td>2</td><td>Week 4</td><td>A2</td><td>OVRLRESP</td><td>PR</td><td>2026-02-05</td></tr>
+<tr><td>3</td><td>Week 8</td><td>A3</td><td>TRGRESP</td><td>PR</td><td>2026-03-05</td></tr>
+<tr><td>4</td><td>Week 8</td><td>A3</td><td>OVRLRESP</td><td>PR</td><td>2026-03-05</td></tr>
+<tr><td>5</td><td>Week 12</td><td>A4</td><td>TRGRESP</td><td>PD</td><td>2026-04-05</td></tr>
+<tr><td>6</td><td>Week 12</td><td>A4</td><td>OVRLRESP</td><td>PD</td><td>2026-04-05</td></tr></tbody></table></div>
+<p>为简明起见，此表仅展示假定已由研究者提供的靶病灶与总体反应记录；非靶病灶假设持续存在但未明确进展、无明确新病灶。生产数据应保留实际收集的其他评价记录，不应凭此例省略。</p>
+<div class="note"><p><strong>IG 的关键边界（§6.3.9.3.1 Assumption 3）：</strong>RS 疾病反应可包含研究者或采集工具产生的评价；申办方为统计分析衍生的结果应在 ADaM 表达。尤其是 BEST Response 记录，只有研究者或独立评价者提供时才纳入 RS。SAP 要求重新判定的 BOR、确认缓解和应答标志不应机械地回填到 SDTM。</p></div></section>
+<section id="links"><h2>06. 连接关系：同一个病灶，不等于同一次评价</h2>
+<div class="map"><div style="--accent:#527e9f"><a href="#tu">TU</a><small>TULNKID = T01</small><p>同一病灶身份</p></div><div style="--accent:#39816a"><a href="#tr">TR</a><small>TRLNKID = T01<br>TRLNKGRP = A2</small><p>某一次评估的一条测量</p></div><div style="--accent:#8476a1"><a href="#rs">RS</a><small>RSLNKGRP = A2</small><p>由 A2 测量组支持的反应评价</p></div></div>
+<p>SDTMIG TU Assumption 2 与 TR Assumptions 1–2、RS Disease Response Assumption 4 给出了关联原则。TU 与 TR 的身份关联和 TR 与 RS 的评价组关联，分别表达不同语义。RELREC（Related Records，相关记录）用于明确关系。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">关系</th><th scope="col">左侧 IDVAR</th><th scope="col">右侧 IDVAR</th><th scope="col">粒度与注意事项</th></tr></thead><tbody><tr><td>TU → TR</td><td>TULNKID</td><td>TRLNKID</td><td>一个病灶对应多次测量；需在受试者及适用评价者范围内唯一</td></tr>
+<tr><td>TR ↔ RS</td><td>TRLNKGRP</td><td>RSLNKGRP</td><td>一个测量组可能支持一个或多个评价记录；不能假定任意项目天然一对一</td></tr>
+<tr><td>PR ↔ TR / TU / RS（按需）</td><td>按实际链接设计</td><td>按实际链接设计</td><td>影像检查或操作的相关细节来自 PR；使用 RELREC 表达对应关系</td></tr></tbody></table></div>
+<p>RELREC 的 IDVARVAL、RELTYPE、RELID 应按实际键及关系类型确定；数据集级关系与记录级关系并不相同。上表是关系设计说明，不是完整的 RELREC 提交表。SDTMIG v3.4 §1.5 也指出 LNKID/LNKGRP 的部分示例未系统更新，应结合 §8.2–8.3 及项目约定审查实际键。</p>
+<p>研究者（Investigator）与 BICR（Blinded Independent Central Review，盲态独立中心评审）可能得出不同病灶标识或总体评价。RSEVAL/TREVAL、RSEVALID/TREVALID 与接受标志是来源信息；ADaM 分析记录选择则由 SAP 决定。即使两条记录 VISIT 相同，也不能直接求平均或互相替代。</p></section>
+<section id="adtr"><h2>07. ADTR：从测量记录到分析参数</h2><p>ADaMIG v1.3 §1.5.2、§3.3.4 与 §4.2 提供通用 BDS 规则，未规定所有肿瘤项目的 ADTR 参数字典。ADTR 可由 TU/TR 和 ADSL 等支持，以病灶测量及汇总分析为目的，保留来源身份、评价者、访视、单位、分析标志。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">变量</th><th scope="col">含义 / 使用</th></tr></thead><tbody><tr><td>PARAMCD / PARAM</td><td>唯一描述分析对象，例如直径或靶病灶直径总和；示例 SLD 为项目自定义代码</td></tr>
+<tr><td>AVAL / AVALC</td><td>数值或字符分析结果；本例 SLD 为数值</td></tr>
+<tr><td>ADT / AVISIT / AVISITN</td><td>实际分析日期、分析访视与其数值标识</td></tr>
+<tr><td>ABLFL / BASE</td><td>分析基线记录标志、基线值</td></tr>
+<tr><td>CHG / PCHG</td><td>较基线绝对变化与百分比变化；不是较 Nadir 的变化</td></tr>
+<tr><td>ANL01FL 等</td><td>按照 SAP 选择用于对应分析的记录</td></tr>
+<tr><td>SRCDOM / SRCVAR / SRCSEQ</td><td>在适用时定位直接来源；多条来源衍生不能伪造唯一源序号</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">AVISIT</th><th scope="col">ADT</th><th scope="col">T01 (mm)</th><th scope="col">T02 (mm)</th><th scope="col">SLD</th><th scope="col">BASE</th><th scope="col">CHG</th><th scope="col">PCHG</th><th scope="col">截至当次 Nadir</th></tr></thead><tbody><tr><td>Baseline</td><td>2026-01-01</td><td>60</td><td>40</td><td>100</td><td>100</td><td>—</td><td>—</td><td>100</td></tr>
+<tr><td>Week 4</td><td>2026-02-05</td><td>40</td><td>25</td><td>65</td><td>100</td><td>-35</td><td>-35%</td><td>65</td></tr>
+<tr><td>Week 8</td><td>2026-03-05</td><td>35</td><td>25</td><td>60</td><td>100</td><td>-40</td><td>-40%</td><td>60</td></tr>
+<tr><td>Week 12</td><td>2026-04-05</td><td>45</td><td>33</td><td>78</td><td>100</td><td>-22</td><td>-22%</td><td>60</td></tr></tbody></table></div>
+<p>此表是便于手算的宽表，并非 BDS 物理结构。实际 ADTR 可为每个受试者、参数、分析时点及适用的病灶/评价者记录建行。对于跨记录合计、Nadir 或其他衍生，应按 ADaMIG §4.2 的行列规则设计参数，不应把上表所有临时计算列直接当成标准 ADaM 变量。</p>
+<figure><svg viewBox="0 0 440 236" role="img" aria-labelledby="sld-title"><title id="sld-title">靶病灶直径总和从100下降到60再升至78</title><g font-size="11" font-family="system-ui,sans-serif" fill="#65747e"><path d="M45 20 V188 H410" stroke="#82909a" fill="none"/><path d="M45 20 H410 M45 80 H410 M45 140 H410" stroke="#e1e7e9" stroke-dasharray="3 3"/><text x="38" y="24" text-anchor="end">100</text><text x="38" y="84" text-anchor="end">80</text><text x="38" y="144" text-anchor="end">60</text><text x="65" y="208" text-anchor="middle">基线</text><text x="175" y="208" text-anchor="middle">W4</text><text x="285" y="208" text-anchor="middle">W8</text><text x="395" y="208" text-anchor="middle">W12</text><text x="45" y="12">SLD (mm)</text></g><path d="M65 20 L175 125 L285 140 L395 86" stroke="#39816a" stroke-width="3" fill="none"/><path d="M45 110 H410" stroke="#527e9f" stroke-dasharray="5 4"/><text x="405" y="104" fill="#527e9f" font-size="10" text-anchor="end">基线 −30% = 70</text><path d="M285 140 H410" stroke="#8476a1" stroke-dasharray="4 3"/><path d="M395 86 V140" stroke="#8476a1" stroke-width="1.5" stroke-dasharray="3 3"/><g fill="#39816a" font-size="11"><circle cx="65" cy="20" r="4"/><text x="65" y="11" text-anchor="middle">100</text><circle cx="175" cy="125" r="4"/><text x="175" y="116" text-anchor="middle">65</text><circle cx="285" cy="140" r="4"/><text x="285" y="131" text-anchor="middle">60</text><circle cx="395" cy="86" r="4"/><text x="395" y="77" text-anchor="middle">78</text></g><text x="337" y="154" font-size="10" fill="#8476a1">Nadir = 60</text><text x="395" y="170" text-anchor="end" font-size="11" fill="#8476a1">+30%, +18 mm</text></svg><figcaption>第12周仍比基线低22%，却相对最低值升高30%（18 mm），符合本例靶病灶进展阈值。基线变化和最低值变化分别回答不同问题。</figcaption></figure>
+<p>计算：第4周 PCHG=(65−100)/100×100=−35%；第12周较 Nadir 的变化=(78−60)/60×100=30%，绝对变化18 mm。不能使用基线 PCHG 来直接判断 PD，也不能用未来访视的最低值回算先前评价。若任一靶病灶缺失，不应通过 SAS SUM 函数忽略缺失而直接得到看似变小的总和；须依评价完整性规则处理。</p>
+<p class="source">追溯依据：ADaMIG v1.3 §3.3.9：SRCDOM、SRCVAR、SRCSEQ 为可选变量，允许按实际来源部分赋值。单一域多记录汇总可保留域及适用源变量、SRCSEQ 为空；跨多域衍生可能三者均空，但 metadata 必须解释算法和输入。</p></section>
+<section id="adrs"><h2>08. ADRS：从 Time Point Response 到 BOR</h2>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">术语</th><th scope="col">中文全称</th><th scope="col">分析粒度</th></tr></thead><tbody><tr><td>Time Point Response</td><td>时点反应 / 访视反应</td><td>每位受试者每个指定时点</td></tr>
+<tr><td>BOR — Best Overall Response</td><td>最佳总体疗效</td><td>每位受试者每种评价标准/分析定义</td></tr>
+<tr><td>ORR — Objective Response Rate</td><td>客观缓解率</td><td>分析人群内达到规定 CR 或 PR 的受试者比例</td></tr>
+<tr><td>DCR — Disease Control Rate</td><td>疾病控制率</td><td>分析人群内达到规定 CR、PR 或 SD 等条件的比例</td></tr>
+<tr><td>Confirmed Response</td><td>确认缓解</td><td>按方案规定的后续评价确认；不能仅取最优单次评价</td></tr></tbody></table></div>
+<p>假设此虚构研究要求至少4周后确认缓解，第4、8周均由研究者评价为 PR，且期间没有不允许的事件。则第4周首次 PR 在第8周确认，BOR 为 PR。实际确认间隔、SD 最短持续时间、NE、进展前评价、新治疗及截点等必须由临床标准与 SAP 确定。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">PARAMCD（项目示例）</th><th scope="col">AVISIT</th><th scope="col">AVALC</th><th scope="col">AVAL（示例）</th><th scope="col">来源/解释</th></tr></thead><tbody><tr><td>OVRLRESP</td><td>Week 4</td><td>PR</td><td>—</td><td>RSSEQ=2</td></tr>
+<tr><td>OVRLRESP</td><td>Week 8</td><td>PR</td><td>—</td><td>RSSEQ=4</td></tr>
+<tr><td>OVRLRESP</td><td>Week 12</td><td>PD</td><td>—</td><td>RSSEQ=6</td></tr>
+<tr><td>BOR</td><td>—</td><td>PR</td><td>—</td><td>综合规定范围内的评价及确认规则</td></tr>
+<tr><td>RESP</td><td>—</td><td>Y</td><td>1</td><td>符合本例确认 CR/PR 的应答条件</td></tr>
+<tr><td>DISECTRL</td><td>—</td><td>Y</td><td>1</td><td>符合本例疾病控制条件</td></tr></tbody></table></div>
+<p>以上 PARAMCD 仅为教学命名，AVAL=1 / AVALC=Y 是项目可定义的二分类分析编码，不等于 CDISC CT 规定。实际也可以用标准的分析参数判定变量表达相关条件。ORR、DCR 是组层面统计结果，不是每位受试者的一条组比例记录。以 ADSL 的分析人群或 SAP 规定的可评价人群为分母，NE、缺失和未确认响应是否视为未应答必须预先定义。</p>
+<p>SP 的核心任务不是用排序代码取 MIN 或 MAX 就结束，而是确定可用于 BOR 的时点、评价者、分析截止、确认关系及应答定义。即使使用相同的 PARAMCD，若评价标准或分析定义不同，也需要明确区分。</p></section>
+<section id="adtte"><h2>09. ADTTE：事件、起点、终点、删失</h2><p>ADaMIG v1.3 §3.3.6（44–45页）定义了 BDS 的 Time-to-Event（TTE，至事件时间）变量。ADTTE 是 BDS 的应用，不是独立于 BDS 的第四种结构。与 ADRS 不同，它关注的是经过多少时间，而不只是事件是否发生。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">终点</th><th scope="col">英文全称</th><th scope="col">中文全称</th><th scope="col">典型起点与事件</th></tr></thead><tbody><tr><td>OS</td><td>Overall Survival</td><td>总生存期</td><td>随机化等指定起点 → 死亡</td></tr>
+<tr><td>PFS</td><td>Progression-Free Survival</td><td>无进展生存期</td><td>随机化等指定起点 → 进展或死亡</td></tr>
+<tr><td>DOR</td><td>Duration of Response</td><td>缓解持续时间</td><td>首次符合规定的缓解 → 进展或死亡</td></tr>
+<tr><td>TTR</td><td>Time to Response</td><td>至缓解时间</td><td>指定研究起点 → 首次符合规定的缓解</td></tr>
+<tr><td>EFS</td><td>Event-Free Survival</td><td>无事件生存期</td><td>指定起点 → 方案定义的复合事件</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">变量</th><th scope="col">英文 / 中文概念</th><th scope="col">IG 及实际含义</th></tr></thead><tbody><tr><td>PARAMCD / PARAM</td><td>Analysis Parameter / 分析参数</td><td>BDS 参数；区分 OS、PFS 等及适用分析定义</td></tr>
+<tr><td>STARTDT / STARTDTM</td><td>Time-to-Event Origin / 至事件分析起始日期或时间</td><td>IG 为 Perm；按 Protocol/SAP 定义开始处于风险的时点</td></tr>
+<tr><td>ADT / ADTM</td><td>Analysis Date / Time / 分析日期或时间</td><td>记录相应终点事件或删失的分析时点</td></tr>
+<tr><td>AVAL</td><td>Analysis Value / 分析值</td><td>时间长度；起止日期及单位、是否加1按分析规定</td></tr>
+<tr><td>CNSR</td><td>Censor / 删失指示</td><td>TTE 参数必需；IG 强烈建议0表示事件，正整数表示删失，可分别编码原因</td></tr>
+<tr><td>EVNTDESC</td><td>Event or Censoring Description / 事件或删失描述</td><td>IG 为 Perm；说明事件或删失原因</td></tr>
+<tr><td>CNSDTDSC</td><td>Censor Date Description / 删失日期描述</td><td>IG 为 Perm；当删失日期代表的情形与触发删失的事件不同时说明</td></tr></tbody></table></div>
+<p>OS 需要生存状态与死亡日期（例如来自 DM、DS、SS、DD 或其他适用来源），PFS 需要疾病评价和死亡等来源，DOR 还需确定应答人群与首次有效缓解。后续抗肿瘤治疗可来自 CM/PR 等。TD（Trial Disease Assessments，计划疾病评价）可帮助理解研究计划中的评价安排，但并不表示实际评价已完成。</p>
+<h3>延续受试者 001 的例子</h3><p>假设首次缓解日期取第4周，随机化日为01-05；第12周04-05进展；04-30最后确认仍生存，数据截止至04-30。约定天数 = ADT − STARTDT + 1。此处仅展示教学规则，不代替任何真实项目的删失表。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">USUBJID</th><th scope="col">PARAMCD</th><th scope="col">STARTDT</th><th scope="col">ADT</th><th scope="col">AVAL (天)</th><th scope="col">CNSR</th><th scope="col">EVNTDESC</th></tr></thead><tbody><tr><td>001</td><td>PFS</td><td>2026-01-05</td><td>2026-04-05</td><td>91</td><td>0</td><td>Progression</td></tr>
+<tr><td>001</td><td>DOR</td><td>2026-02-05</td><td>2026-04-05</td><td>60</td><td>0</td><td>Progression</td></tr>
+<tr><td>001</td><td>TTR</td><td>2026-01-05</td><td>2026-02-05</td><td>32</td><td>0</td><td>Response</td></tr>
+<tr><td>001</td><td>OS</td><td>2026-01-05</td><td>2026-04-30</td><td>116</td><td>1</td><td>Last known alive</td></tr>
+<tr><td>002</td><td>PFS</td><td>2026-01-05</td><td>2026-03-05</td><td>60</td><td>1</td><td>Last adequate assessment</td></tr></tbody></table></div>
+<p>002 为额外虚构的受试者：假设其至最后充分疾病评价尚未进展，后续评价缺失且 SAP 规定在该日删失。对于 DOR，未达到规定缓解的受试者通常不属于该终点的分析人群；TTR 对未应答者采用何种处理也应根据估计目标和分析方法确定。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">情境</th><th scope="col">必须确认的问题</th></tr></thead><tbody><tr><td>截止时尚未进展</td><td>最后一次充分评估日期是否适合作为删失日期？</td></tr>
+<tr><td>先死亡，未记录进展</td><td>PFS 是否将该死亡计入事件？距离最后充分评价的时间规则是什么？</td></tr>
+<tr><td>开始后续抗肿瘤治疗</td><td>按 estimand 使用治疗策略、假设策略还是其他处理？是否需要在某日删失？</td></tr>
+<tr><td>连续缺失多个疾病评价</td><td>后续事件如何处理？哪次评价作为充分评估？</td></tr>
+<tr><td>缺乏基线或无基线后评价</td><td>是否属于分析人群？按规则如何确定终点或删失？</td></tr></tbody></table></div>
+<p>表中问题不是固定答案。PFS 删失算法常需专门的 SAP censoring table；不能用一段“有 PD 则事件，否则最后访视删失”的通用程序覆盖所有研究。ADTTE 构建完成后，可用 KM 估计、Log-rank 比较及 Cox 模型等进行分析，参见 <a href="/km-anova/">KM 与 ANOVA 专题</a>。</p></section>
+<section id="qc"><h2>10. 从 TFL 反推 Spec、QC 与适应症边界</h2>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">输出</th><th scope="col">常见分析来源</th><th scope="col">QC 核心</th></tr></thead><tbody><tr><td>Waterfall Plot（瀑布图）</td><td>ADTR</td><td>每人的最佳合规变化值、评价范围、基线与缺失处理</td></tr>
+<tr><td>Spider Plot（蜘蛛图）</td><td>ADTR</td><td>同一受试者纵向变化、时间轴及评价者</td></tr>
+<tr><td>BOR / ORR / DCR 表</td><td>ADRS + ADSL</td><td>确认、可评价人群、分母、应答及缺失规则</td></tr>
+<tr><td>Swimmer Plot（游泳图）</td><td>ADRS / ADTTE / ADSL 等</td><td>治疗时长、缓解和进展时间、截止及持续状态</td></tr>
+<tr><td>OS / PFS / DOR KM 曲线及表</td><td>ADTTE + ADSL</td><td>时间单位、事件/删失、分层、风险集及中位数</td></tr></tbody></table></div>
+<p>其他疗效体系可能使用 iRECIST、Lugano、PCWG 等，评价规则不应直接套用 RECIST 1.1。RS 还适用于临床分类；非肿瘤项目可以用 QS、FT、LB、VS、CE 等支持量表、连续终点、分类应答或复合终点。相关知识地图见 <a href="/adam-framework/">ADaM 六大业务板块</a>。</p>
+<div class="note"><p><strong>一条完整的学习主线：</strong>病灶身份（TU）→ 测量与状态（TR）→ 临床评价（RS）→ 分析参数与时间窗（ADTR）→ 分析反应与应答（ADRS）→ 事件时间（ADTTE）→ TFL。箭头表示常见的业务依赖，不表示每个数据集都必须建立，也不表示所有终点必须经过全部节点。</p></div>
+</section>
+<section id="refs"><h2>11. 参考资料与边界</h2><ol><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/sdtmig">SDTMIG v3.4</a>（2021-11-29），§6.3.9.3、§6.3.12、§7.3.2、§8.2–8.3。本文使用项目中2021-11-29版，未逐项比较后续勘误。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/adam">ADaMIG v1.3</a>（2021-11-29），§1.5.2、§2.2、§3.3.4–3.3.6、§3.3.9、§4.2、§4.5；ADaM v2.1 §4.1.1–4.1.2。</li><li>EORTC, <a href="https://recist.eortc.org/recist-1-1/">RECIST 1.1 guidelines and clarifications</a>；原始准则 Eisenhauer 等（2009）。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/qrs/response-evaluation-criteria-solid-tumors-version-1-1">RECIST 1.1 RS Supplement</a>；<a href="https://www.cdisc.org/ja/node/9471">Oncology Disease Response (RS) Supplements 官方介绍</a>。补充指南覆盖 PR/TU/TR/RS 和 RELREC，下载需登录，未核对全文。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/adam/adam-oncology-examples-v1-0-0">ADaM Oncology Examples v1.0</a>（2025-06-10 发布，下载需登录）；<a href="https://www.cdisc.org/standards/foundational/adam/adam-basic-data-structure-bds-time-event-tte-analyses-v1-0">ADaM BDS for TTE Analyses v1.0</a>。目前仅核对公开介绍，不把本文示例归为其官方内容。</li></ol><p>本文为基础 IG 研读和教学性实现设计，所有病例均为虚构，未转载完整标准、未使用真实临床数据，未生成或验证可递交数据集，也未穷举肿瘤 CT。实际项目应结合使用版本、专项指南、Protocol、SAP、Shell、Spec、CT 及临床评价规则进行独立复核。</p></section></main>
+<footer class="site-footer"><span>by dw · 2026-12-07</span><a href="#top">Back to top ↑</a><span>V0.3.11</span></footer></div></body></html>
