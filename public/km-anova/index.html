@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="从 SP 视角理解 Kaplan–Meier 生存分析与 ANOVA 方差分析：手算风险集、删失、组间组内变异、F 检验、ADTTE/ADPP、SAS 与 QC。"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://sp.769967.xyz/km-anova/"><link rel="stylesheet" href="/assets/style.css?v=0.3.7"><script src="/assets/code-copy.js?v=0.3.4" defer></script><title>KM 与 ANOVA：从统计原理到临床试验分析 · SP</title>
+<style>
+#methods .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+#methods .compare>div{border:1px solid #e4e8eb;border-top:3px solid var(--accent);padding:16px;border-radius:5px;min-width:0}
+#methods .compare b{display:block;font:700 22px/1.3 system-ui,sans-serif;color:var(--accent)}
+#methods .compare small{display:block;color:#65747e;font-size:12px;margin:5px 0}
+#methods .compare p{margin:8px 0 0;font-size:14px}
+#methods .formula{background:#f7f9fa;border-left:3px solid #7895a3;padding:12px 15px;margin:16px 0;font:500 15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere}
+#methods figure{margin:18px 0;border:1px solid #e4e8eb;padding:12px;border-radius:5px}
+#methods svg{display:block;width:100%;height:auto;max-width:620px;margin:auto}
+#methods figcaption{font-size:12px;color:#65747e;line-height:1.6;margin:9px 0 0}
+#methods section{scroll-margin-top:20px}
+@media(max-width:540px){#methods .compare{grid-template-columns:1fr}}
+</style></head>
+<body><div class="shell" id="top"><header class="site-header"><a class="brand" href="/" aria-label="SP 首页">SP.</a><nav class="tool-links" aria-label="常用工具"><a href="https://xpt.769967.xyz" target="_blank" rel="noopener noreferrer">XPT ↗</a><a href="https://ct.769967.xyz" target="_blank" rel="noopener noreferrer">CT ↗</a></nav></header>
+<header class="article-header"><nav class="breadcrumb"><a href="/">首页</a> / KM 与 ANOVA</nav><h1>KM 与 ANOVA：从统计原理到临床试验分析</h1><p class="article-lead">同样是比较治疗组，为什么有时要画 Kaplan–Meier 曲线，有时却要做方差分析？从两个最小例子出发，理解方法、分析数据和输出背后的逻辑。</p><p>Statistics · ADaM · SAS · 2026-12-07</p></header>
+<main class="article-body" id="methods">
+<details class="toc-inline"><summary>本页目录</summary><nav><a href="#map">01. 两种方法的定位</a><a href="#km">02. KM：风险集与删失</a><a href="#km-output">03. KM 输出与 SAS</a><a href="#anova">04. ANOVA：为什么比较均值却叫方差分析？</a><a href="#anova-output">05. ANOVA 输出与 SAS</a><a href="#pk">06. PK 与疗效中的应用</a><a href="#qc">07. 从 SAP 到 TFL 的 QC</a><a href="#refs">08. 参考资料</a></nav></details>
+<section id="map"><h2>01. 两种方法的定位</h2>
+<div class="compare"><div style="--accent:#39816a"><b>KM</b><small>Kaplan–Meier method · Kaplan–Meier 法（乘积极限法）</small><p>估计事件尚未发生的概率随时间如何变化。</p><p>典型终点：PFS、OS、DOR；数据：ADTTE。</p></div><div style="--accent:#527e9f"><b>ANOVA</b><small>Analysis of Variance · 方差分析</small><p>检验多个组的总体均值是否相同。</p><p>典型终点：连续疗效指标、部分 PK 参数；数据：ADLB、ADVS、ADPP 等。</p></div></div>
+<p>KM 本质上是一种非参数估计方法，不是组间假设检验；Log-rank 检验用于比较生存曲线，Cox 回归用于估计风险比及协变量效应。ANOVA 是一类基于模型的均值比较方法，经典单因素 ANOVA 以 F 检验评价总体组间差异。二者并不是相互替代的统计方法。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">问题</th><th scope="col">KM</th><th scope="col">单因素 ANOVA</th></tr></thead><tbody><tr><td>分析对象</td><td>时间 + 事件/删失状态</td><td>连续数值 + 组别</td></tr>
+<tr><td>例子</td><td>至疾病进展或死亡的时间</td><td>第12周 HbA1c 变化量</td></tr>
+<tr><td>关键输出</td><td>生存概率、中位事件时间、置信区间</td><td>组均值、均方、F 值、p 值</td></tr>
+<tr><td>比较组间差异</td><td>Log-rank / Cox（另外指定）</td><td>总体 F 检验；必要时预设对比</td></tr>
+<tr><td>未观察到完整结局</td><td>右删失仍可贡献信息</td><td>缺失数值需要另行按 SAP 处理</td></tr></tbody></table></div>
+</section>
+<section id="km"><h2>02. KM：风险集与删失</h2><p>假设研究终点是 PFS（Progression-Free Survival，无进展生存期）。有些受试者已经进展，有些截至数据截止日仍未进展，有些在最后一次充分评估后不再有可用随访。不能把所有观察时间都当成真实事件时间，也不能把未发生事件的人直接删除。</p>
+<p><strong>右删失（Right Censoring）</strong> 表示仅知道真实事件时间晚于最后已知无事件的观察时间。删失前的观察信息仍参与估计；删失本身不导致 KM 曲线下降。KM 依赖适当的独立/非信息性删失假设，若退出与潜在事件风险有关，估计可能有偏。</p>
+<h3>五位受试者的最小例子</h3><p>以下假设 AVAL 单位为天，CNSR=0 表示事件，CNSR=1 表示删失。所有受试者在同一分析起点进入风险集。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">USUBJID</th><th scope="col">PARAMCD</th><th scope="col">AVAL</th><th scope="col">CNSR</th><th scope="col">解释</th></tr></thead><tbody><tr><td>001</td><td>PFS</td><td>2</td><td>0</td><td>第2天发生事件</td></tr>
+<tr><td>002</td><td>PFS</td><td>3</td><td>1</td><td>第3天删失</td></tr>
+<tr><td>003</td><td>PFS</td><td>4</td><td>0</td><td>第4天发生事件</td></tr>
+<tr><td>004</td><td>PFS</td><td>5</td><td>0</td><td>第5天发生事件</td></tr>
+<tr><td>005</td><td>PFS</td><td>6</td><td>1</td><td>第6天删失</td></tr></tbody></table></div>
+<div class="formula">S(t) = ∏<sub>tᵢ ≤ t</sub> (1 − dᵢ / nᵢ)<br><small>nᵢ：事件时点之前的风险集人数；dᵢ：该时点事件数。乘积仅在事件时点更新。</small></div>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">时间</th><th scope="col">时点前风险人数 n</th><th scope="col">事件 d</th><th scope="col">删失数</th><th scope="col">KM 估计 S(t)</th></tr></thead><tbody><tr><td>0</td><td>5</td><td>0</td><td>0</td><td>1.0000</td></tr>
+<tr><td>2</td><td>5</td><td>1</td><td>0</td><td>1 × 4/5 = 0.8000</td></tr>
+<tr><td>3</td><td>4</td><td>0</td><td>1</td><td>0.8000（不下降）</td></tr>
+<tr><td>4</td><td>3</td><td>1</td><td>0</td><td>0.8 × 2/3 = 0.5333</td></tr>
+<tr><td>5</td><td>2</td><td>1</td><td>0</td><td>0.5333 × 1/2 = 0.2667</td></tr>
+<tr><td>6</td><td>1</td><td>0</td><td>1</td><td>0.2667（不下降）</td></tr></tbody></table></div>
+<figure><svg viewBox="0 0 440 250" role="img" aria-labelledby="km-title"><title id="km-title">五位受试者的KM阶梯曲线</title><g font-size="11" font-family="system-ui,sans-serif" fill="#5a6770"><path d="M50 20 V208 H410" fill="none" stroke="#7b8790"/><g stroke="#d9e1e5" stroke-dasharray="3 4"><path d="M50 114 H410"/><path d="M50 20 H410"/></g><text x="42" y="24" text-anchor="end">1.0</text><text x="42" y="118" text-anchor="end">0.5</text><text x="42" y="212" text-anchor="end">0</text><text x="52" y="12">S(t)</text><text x="50" y="224" text-anchor="middle">0</text><text x="105" y="224" text-anchor="middle">1</text><text x="160" y="224" text-anchor="middle">2</text><text x="215" y="224" text-anchor="middle">3</text><text x="270" y="224" text-anchor="middle">4</text><text x="325" y="224" text-anchor="middle">5</text><text x="380" y="224" text-anchor="middle">6</text><text x="410" y="244" text-anchor="end">时间（天）</text></g><path d="M50 20 H160 V57.6 H270 V107.733 H325 V157.867 H380" fill="none" stroke="#39816a" stroke-width="3"/><g stroke="#39816a" stroke-width="2"><path d="M210 57.6 H220 M215 52.6 V62.6 M375 157.867 H385 M380 152.867 V162.867"/></g><path d="M325 114 V208" stroke="#7895a3" stroke-dasharray="4 4"/><text x="332" y="132" fill="#5a6770" font-size="11">中位 PFS = 5 天</text></svg><figcaption>示例曲线：第2、4、5天发生事件而下降；第3、6天“+”表示删失。曲线到最后观察时点为止；不能由此推断更远期的生存率。</figcaption></figure>
+<p>中位 PFS 是估计曲线达到 0.5 的时间（本例直接跨过 0.5，因此为5天），不是五个 AVAL 的普通中位数（4天）。若随访结束时曲线仍高于 0.5，中位数通常无法估计，按 Shell 显示 NE（Not Estimable，不可估计）或 NR（Not Reached，未达到）。</p>
+<p>本例无同时发生的事件与删失；实际有同一时间的多条记录时应核对软件风险集及并列事件处理。标准 KM 计算中同一时点的删失者通常仍属于该时点事件之前的风险集。</p></section>
+<section id="km-output"><h2>03. KM 输出与 SAS</h2><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">输出</th><th scope="col">如何理解</th></tr></thead><tbody><tr><td>Number at Risk</td><td>各展示时点仍处于风险集的人数；具体时点规则需与软件和 Shell 一致</td></tr>
+<tr><td>Events / Censored</td><td>已观察到的事件数 / 删失数</td></tr>
+<tr><td>Median (95% CI)</td><td>估计的中位事件时间及置信区间，不是普通描述性统计</td></tr>
+<tr><td>6-month / 12-month survival rate</td><td>指定时间点 KM 估计及置信区间，须在可解释的随访范围内</td></tr>
+<tr><td>Log-rank p-value</td><td>检验组间生存曲线是否存在差异，不能仅凭中位数比较得出</td></tr>
+<tr><td>HR (95% CI)</td><td>Cox 模型等得到的风险比及区间，不是 KM 直接输出</td></tr></tbody></table></div>
+<p>下面是可独立录入的 SAS 教学例子。先复现单组 KM，再将实际 ADTTE 中按 PARAMCD 和预定人群筛选的数据交给 LIFETEST。CNSR 括号内列出的是删失值，不是事件值。</p>
+<pre><code>data km_demo;
+    input usubjid $ aval cnsr;
+    datalines;
+001 2 0
+002 3 1
+003 4 0
+004 5 0
+005 6 1
+;
+run;
+
+ods graphics on;
+ods output Quartiles=km_median;
+proc lifetest data=km_demo method=km
+              plots=survival(atrisk) alphaqt=0.05;
+    time aval*cnsr(1);
+run;
+ods output close;</code></pre>
+<h3>组间比较的典型骨架</h3>
+<pre><code>/* 假设 FASFL、TRTPN、CNSR 均符合本研究定义 */
+ods output Quartiles=tte_quartiles
+           HomTests=tte_tests;
+proc lifetest data=adam.adtte method=km
+              plots=survival(atrisk);
+    where paramcd='PFS' and fasfl='Y';
+    time aval*cnsr(1);
+    strata trtpn / test=logrank;
+run;
+ods output close;</code></pre>
+<p>如存在 CNSR=2、3 等其他删失代码，应按 Spec 将所有适用的删失值列在括号中。若 SAP 要求分层 Log-rank，分层因子与治疗组应按 STRATA/GROUP= 的语义另行指定。Cox 风险比需明确对照组、协变量、分层和比例风险假设；HR=0.70 不表示生存率提高30个百分点。对于竞争风险终点，直接用 KM 将竞争事件作为删失来估计累积发生率可能不合适，应依据分析目的选择累积发生函数等方法。</p></section>
+<section id="anova"><h2>04. ANOVA：为什么比较均值却叫方差分析？</h2><p>想比较三个平行治疗组的连续终点，组均值不同可能来自真实治疗效应，也可能只是随机波动。ANOVA 将总变异拆成组间变异和组内变异，再比较两者的大小。以单因素 ANOVA 为例，原假设 H₀：μ₁ = μ₂ = μ₃；备择假设是至少一个总体均值不同。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">组别</th><th scope="col">三个受试者的分析值</th><th scope="col">均值</th></tr></thead><tbody><tr><td>A</td><td>2, 3, 4</td><td>3</td></tr>
+<tr><td>B</td><td>4, 5, 6</td><td>5</td></tr>
+<tr><td>C</td><td>6, 7, 8</td><td>7</td></tr>
+<tr><td>Overall</td><td>共9个观测</td><td>5</td></tr></tbody></table></div>
+<figure><svg viewBox="0 0 440 244" role="img" aria-labelledby="anova-title"><title id="anova-title">三组分析值、组均值及总体均值</title><g stroke="#d9e1e5" stroke-dasharray="3 4"><path d="M50 189 H410"/><path d="M50 163 H410"/><path d="M50 137 H410"/><path d="M50 111 H410"/><path d="M50 85 H410"/><path d="M50 59 H410"/><path d="M50 33 H410"/></g><path d="M50 20 V215 H410" stroke="#7b8790" fill="none"/><g fill="#5a6770" font-size="11" font-family="system-ui,sans-serif"><text x="40" y="193" text-anchor="end">2</text><text x="40" y="167" text-anchor="end">3</text><text x="40" y="141" text-anchor="end">4</text><text x="40" y="115" text-anchor="end">5</text><text x="40" y="89" text-anchor="end">6</text><text x="40" y="63" text-anchor="end">7</text><text x="40" y="37" text-anchor="end">8</text><text x="15" y="15">AVAL</text><text x="110" y="233" text-anchor="middle">A</text><text x="230" y="233" text-anchor="middle">B</text><text x="350" y="233" text-anchor="middle">C</text></g><path d="M50 111 H410" stroke="#9a7951" stroke-width="2" stroke-dasharray="7 4"/><text x="405" y="104" text-anchor="end" font-size="10" fill="#9a7951">总体均值 5</text><g stroke="#527e9f" stroke-width="1.5"><path d="M85 163 H135" stroke-width="3"/><path d="M110 189 V137" stroke-dasharray="3 2"/><circle cx="110" cy="189" r="4" fill="#527e9f"/><circle cx="110" cy="163" r="4" fill="#527e9f"/><circle cx="110" cy="137" r="4" fill="#527e9f"/></g><g stroke="#527e9f" stroke-width="1.5"><path d="M205 111 H255" stroke-width="3"/><path d="M230 137 V85" stroke-dasharray="3 2"/><circle cx="230" cy="137" r="4" fill="#527e9f"/><circle cx="230" cy="111" r="4" fill="#527e9f"/><circle cx="230" cy="85" r="4" fill="#527e9f"/></g><g stroke="#527e9f" stroke-width="1.5"><path d="M325 59 H375" stroke-width="3"/><path d="M350 85 V33" stroke-dasharray="3 2"/><circle cx="350" cy="85" r="4" fill="#527e9f"/><circle cx="350" cy="59" r="4" fill="#527e9f"/><circle cx="350" cy="33" r="4" fill="#527e9f"/></g></svg><figcaption>蓝点为个体值，蓝色横线为组均值，棕色虚线为总体均值。组内变异衡量个体偏离本组均值的程度；组间变异衡量各组均值偏离总体均值的程度。</figcaption></figure>
+<div class="formula">SS<sub>between</sub> = Σ nᵢ(ȳᵢ − ȳ)² = 3(3−5)² + 3(5−5)² + 3(7−5)² = 24<br>SS<sub>within</sub> = ΣΣ(yᵢⱼ − ȳᵢ)² = 2 + 2 + 2 = 6<br>SS<sub>total</sub> = 24 + 6 = 30</div>
+<p>SS（Sum of Squares，平方和）需要除以各自自由度（Degrees of Freedom，DF），得到 MS（Mean Square，均方）。本例 k=3 组，N=9 个独立观测。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">Source（变异来源）</th><th scope="col">DF</th><th scope="col">SS</th><th scope="col">MS</th><th scope="col">F</th><th scope="col">Pr &gt; F</th></tr></thead><tbody><tr><td>Model / Between（组间）</td><td>2</td><td>24</td><td>12</td><td>12</td><td>0.008</td></tr>
+<tr><td>Error / Within（组内）</td><td>6</td><td>6</td><td>1</td><td>—</td><td>—</td></tr>
+<tr><td>Corrected Total（总计）</td><td>8</td><td>30</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<div class="formula">F = MS<sub>between</sub> / MS<sub>within</sub> = (24 / 2) / (6 / 6) = 12</div>
+<p>在经典模型假设成立且 H₀ 为真的条件下，F 服从自由度为 (2,6) 的 F 分布，本例右尾概率为0.008。以事先设定的双侧均值差异检验显著性水平0.05为例，可拒绝均值全相等的原假设。但不能由总体 F 检验直接断言每一对治疗组均有显著差异，也不能把 p 值解释成原假设为真的概率。具体哪组与哪组不同，需要预设对比及适当多重性控制。</p>
+<p>经典单因素 ANOVA 假设独立观测、组内误差近似正态且各组方差相等。方差不齐可考虑 Welch ANOVA；重复测量、交叉设计或中心效应需要相应模型。小样本应尤其审慎，不能仅依靠一次正态性或方差齐性检验决定所有分析方法。</p></section>
+<section id="anova-output"><h2>05. ANOVA 输出与 SAS</h2>
+<pre><code>data anova_demo;
+    input trt $ aval;
+    datalines;
+A 2
+A 3
+A 4
+B 4
+B 5
+B 6
+C 6
+C 7
+C 8
+;
+run;
+
+ods output OverallANOVA=anova_result;
+proc glm data=anova_demo;
+    class trt;
+    model aval=trt;
+    means trt / hovtest=levene;
+run;
+quit;
+ods output close;</code></pre>
+<p>在该平衡、单因素示例中，PROC GLM 的 OverallANOVA 应与上表吻合。若改用多因素、协变量、非平衡设计，须确认 Type I / Type III SS 及所需效应，不能无条件从 OverallANOVA 取治疗组 p 值。Levene方差齐性检验只是诊断工具；Welch 的检验可在合适的单因素设计中通过 MEANS 的 WELCH 选项请求。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">常见结果名</th><th scope="col">中文</th><th scope="col">SP 应关注</th></tr></thead><tbody><tr><td>Mean / SD</td><td>均值 / 标准差</td><td>描述原始或指定变换尺度上的数据</td></tr>
+<tr><td>MS / F / Pr &gt; F</td><td>均方 / F统计量 / p值</td><td>对应效应及自由度</td></tr>
+<tr><td>LSMean (LSM)</td><td>最小二乘均值</td><td>模型调整后的均值；简单平衡单因素时可等于算术均值</td></tr>
+<tr><td>SE / CI</td><td>标准误 / 置信区间</td><td>估计精度及规定置信水平</td></tr>
+<tr><td>Contrast / Estimate</td><td>对比 / 估计值</td><td>具体比较方向、系数和多重性策略</td></tr></tbody></table></div>
+</section>
+<section id="pk"><h2>06. PK 与疗效中的应用</h2><p>在 PK（Pharmacokinetics，药代动力学）研究中，Cmax（峰浓度）和 AUC（浓度–时间曲线下面积）常在自然对数尺度分析。原因包括参数通常为正、分布可能右偏，以及研究常关心倍数或比例差异。</p>
+<div class="formula">模型估计差值 Δ = LSMean(log Test) − LSMean(log Reference)<br>GMR = exp(Δ) × 100%<br>若 Δ 的90% CI为 [L,U]，则 GMR 的90% CI为 [exp(L), exp(U)] × 100%</div>
+<p>GMR（Geometric Mean Ratio，几何均值比）例如为 105%，意味着在规定模型和比较方向下 Test / Reference 的比值估计为1.05。对数尺度的差值不能直接作为百分比。若 AUC 或 Cmax 为零、负值或缺失，不能直接取对数，应按照参数定义和 SAP 处理。</p>
+<p>生物等效性（BE）或食物影响（FE）研究通常有特定模型及预设置信区间判定。两周期交叉设计常涉及序列、周期、治疗和受试者效应；可依 SAP 使用 PROC MIXED 或合适的 ANOVA 实现。不能直接套用上面的独立三组单因素 ANOVA，也不能用“不显著”证明等效。剂量比例关系通常采用 log(PK 参数) 与 log(剂量) 的回归（Power Model），不是简单比较组均值。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">分析情境</th><th scope="col">优先理解的方法</th><th scope="col">数据示例</th></tr></thead><tbody><tr><td>肿瘤 OS / PFS / DOR</td><td>KM、Log-rank、Cox</td><td>ADTTE</td></tr>
+<tr><td>连续终点，独立平行组</td><td>ANOVA；如需调整基线可用 ANCOVA</td><td>ADLB / ADVS</td></tr>
+<tr><td>随访多次连续终点</td><td>MMRM 等纵向模型（依 SAP）</td><td>ADLB / ADQS / ADVS</td></tr>
+<tr><td>PK 食物影响 / 生物等效性</td><td>对数尺度模型、GMR 和 CI；考虑交叉设计</td><td>ADPP</td></tr>
+<tr><td>二分类疗效应答</td><td>比例、风险差、Logistic / CMH 等</td><td>ADRS / ADEFF</td></tr></tbody></table></div>
+<p>ANCOVA（Analysis of Covariance，协方差分析）在模型中纳入连续协变量，例如基线值；MMRM（Mixed Model for Repeated Measures，重复测量混合模型）处理纵向重复测量相关性。方法选择取决于终点定义、研究设计、估计目标、缺失处理与 SAP，而不是 ADaM 名称。</p></section>
+<section id="qc"><h2>07. 从 SAP 到 TFL 的 QC</h2><div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">检查环节</th><th scope="col">KM / ADTTE</th><th scope="col">ANOVA / ADPP 或其他 BDS</th></tr></thead><tbody><tr><td>分析人群</td><td>FAS等、终点适用人群、分层</td><td>PKPS等或规定疗效人群</td></tr>
+<tr><td>记录粒度</td><td>每人每终点及分析定义的唯一记录</td><td>每人每参数及指定时点/周期的分析记录</td></tr>
+<tr><td>核心变量</td><td>AVAL、CNSR、STARTDT、ADT、治疗组</td><td>AVAL/CHG、BASE、TRTPN/TRTAN、周期及协变量</td></tr>
+<tr><td>预处理</td><td>数据截止日、删失规则、事件优先级、时间单位</td><td>参数筛选、访视、对数转换、缺失及异常值规则</td></tr>
+<tr><td>统计过程</td><td>TIME 括号删失编码、分层、CI 计算方法</td><td>CLASS、MODEL、效应、对比方向、自由度与 CI</td></tr>
+<tr><td>输出检查</td><td>事件+删失人数、风险集、曲线、中位数及不可估计值</td><td>N、SS/DF/MS/F、估计值、反变换、p值与CI</td></tr></tbody></table></div>
+<p><strong>三个层次要分清：</strong>ADaM 决定什么数据进入分析，统计模型决定怎样估计和比较，TFL 决定如何展示结果。模型不应替代终点衍生；例如 PROC LIFETEST 不知道哪一天应算作 PFS 删失，PROC GLM 也不知道哪个访视才是主要终点。</p>
+<p>延伸阅读：<a href="/adam-framework/">ADaM 知识体系</a> · <a href="/clinical-statistics/">临床试验统计学基础</a> · <a href="/pk-analysis/">PK 分析</a> · <a href="/adam-imputation/">ADaM 填补与衍生方法</a>。</p></section>
+<section id="refs"><h2>08. 参考资料与边界</h2><ol><li>SAS/STAT User's Guide, <a href="https://support.sas.com/documentation/cdl/en/statug/68162/HTML/default/statug_lifetest_overview.htm">PROC LIFETEST: Overview</a>；<a href="https://support.sas.com/documentation/cdl/en/statug/65328/HTML/default/statug_lifetest_syntax.htm">Syntax</a>。</li><li>NIST/SEMATECH e-Handbook of Statistical Methods, <a href="https://www.itl.nist.gov/div898/handbook/ppc/section2/ppc231.htm">One-Way ANOVA</a>。</li><li>SAS/STAT User's Guide, <a href="https://support.sas.com/documentation/cdl/en/statug/68162/HTML/default/statug_glm_details39.htm">PROC GLM: Homogeneity of Variance in One-Way Models</a>。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/adam">ADaMIG v1.3 §3.3.6 及 The ADaM Basic Data Structure for Time-to-Event Analyses v1.0</a>（后者为进一步阅读）。</li></ol><p>本文为统计编程学习笔记。示例数据为虚构，KM 与 ANOVA 的手算结果已按公式核对；SAS 示例是教学代码，未在实际 SAS 环境执行。具体项目的终点、模型、置信区间、输出字段、分析人群及规则以经确认的 SAP、Spec 和 SAS 版本为准。</p></section>
+</main><footer class="site-footer"><span>by dw · 2026-12-07</span><a href="#top">Back to top ↑</a><span>V0.3.11</span></footer></div></body></html>
