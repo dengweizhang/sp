@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="从 C-SSRS Baseline/Screening 与 Since Last Visit 的 CDISC QRS 指南理解 QS、评估区间、ADQS 参数统一、基线及分析追溯。"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://sp.769967.xyz/c-ssrs/"><link rel="stylesheet" href="/assets/style.css?v=0.3.7"><title>从 C-SSRS 理解 QS → ADaM：为什么不同 QSTESTCD 可以对应同一个 PARAM · SP</title><script src="/assets/code-copy.js?v=0.3.4" defer></script></head>
+<body><div class="shell" id="top"><header class="site-header"><a class="brand" href="/" aria-label="SP 首页">SP.</a><nav class="tool-links" aria-label="常用工具"><a href="https://xpt.769967.xyz" target="_blank" rel="noopener noreferrer">XPT ↗</a><a href="https://ct.769967.xyz" target="_blank" rel="noopener noreferrer">CT ↗</a></nav></header>
+<header class="article-header"><nav class="breadcrumb"><a href="/">首页</a> / QS 与 ADaM</nav><h1>从 C-SSRS 理解 QS → ADaM：为什么不同 QSTESTCD 可以对应同一个 PARAM</h1><p class="article-lead">研究两个 C-SSRS 版本时发现：采集的是不同问卷，分析的却可能是同一个临床概念。理解这个变化，比记住每一个 QSTESTCD 更重要。</p><p>CDISC QRS · SDTM QS · ADaM BDS · 2026-12-07</p></header>
+<main class="article-body"><details class="toc-inline"><summary>本页目录</summary><nav><a href="#forms">01. 为什么同一量表会有两套问卷？</a><a href="#modules">02. 三个模块到底在测量什么？</a><a href="#qs">03. SDTM 如何保留采集事实？</a><a href="#mapping">04. 两个版本的核心编码对照</a><a href="#adam">05. 何时可以共用一个 PARAM？</a><a href="#example">06. 从 QS 到 ADQS 的最小案例</a><a href="#qc">07. 从 TFL 反推 Spec 与 QC</a><a href="#refs">08. 参考资料与边界</a></nav></details>
+<section id="forms"><h2>01. 为什么同一量表会有两套问卷？</h2>
+<p>C-SSRS（Columbia-Suicide Severity Rating Scale，哥伦比亚自杀严重程度评定量表）常用于临床试验中的自杀意念及行为评估。以两份 CDISC QRS Supplement 为例，两套问卷有相同的核心评估维度，但回顾时间范围和部分题目不同。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col"></th><th scope="col">Baseline/Screening · CSS04</th><th scope="col">Since Last Visit · CSS02</th></tr></thead><tbody><tr><td>用途</td><td>筛选或基线阶段，了解既往及近期情况</td><td>方案指定的后续访视，了解上次访视以来的情况</td></tr>
+<tr><td>意念与强度</td><td>Lifetime + Past X Months</td><td>自上次访视以来</td></tr>
+<tr><td>行为及部分次数</td><td>Lifetime + Past X Years</td><td>自上次访视以来</td></tr>
+<tr><td>特别项目</td><td>最近、最具致死性、首次企图的日期及损伤等</td><td>最具致死性的企图信息；另有 Suicide 项</td></tr>
+<tr><td>SDTM QSCAT</td><td>C-SSRS BASELINE/SCREENING VERSION</td><td>C-SSRS SINCE LAST VISIT</td></tr></tbody></table></div>
+<p><strong>采集日期和评估区间是两件不同的事。</strong>在基线访视填写的 Lifetime 记录，不等于基线当天发生了事件；在 Week 2 完成的后续问卷，回答的是上次访视至本次访视这一段时期。并非每个给药后访视必有问卷，也不因表单名称叫 Baseline 就自动满足分析基线条件。</p>
+<p>例如，Baseline/Screening 的指南以过去 1 个月的意念和过去 0.5 年的行为为例，Since Last Visit 的指南以过去 2 周为例。这些是文档示例，不是所有研究固定采用的区间。</p>
+</section>
+<section id="modules"><h2>02. 三个模块到底在测量什么？</h2>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">QSSCAT</th><th scope="col">临床含义</th><th scope="col">分析思路</th></tr></thead><tbody><tr><td>SUICIDAL IDEATION</td><td>是否存在不同严重程度的自杀意念</td><td>五个分类项；可按规则获得最高阳性等级</td></tr>
+<tr><td>INTENSITY OF IDEATION</td><td>针对最严重的意念，评估频率、持续、控制、阻止因素和原因</td><td>五个评分项；另有最严重意念等级及描述</td></tr>
+<tr><td>SUICIDAL BEHAVIOR</td><td>是否发生不同类型的行为、次数及相关评估</td><td>类别发生人数、次数、损伤分级等，按分析需要选择</td></tr></tbody></table></div>
+<p>Severity 是意念类别的严重程度；Intensity 是意念强度的多维评估；Behavior 则是行为本身。三者不是一个总分的三个组成部分。最严重意念等级虽然在语义上属于 Severity，但两个 Supplement 均将它放在 <code>INTENSITY OF IDEATION</code> 下，因为它是后续强度评价的参照。</p>
+<p>自杀意念等级从被动死亡愿望到主动意念，再到有实施意图或具体计划，共五个类别。行为模块中，Actual Attempt、Interrupted Attempt、Aborted Attempt、Preparatory Acts/Behavior 是不同类别；Non-suicidal Self-injurious Behavior 是非自杀性自伤，不能直接视作自杀行为阳性。实际损伤与潜在致死性是不同的评估维度，不能互相替换。本文仅讨论数据编码与分析，不用于临床风险判定。</p>
+</section>
+<section id="qs"><h2>03. SDTM 如何保留采集事实？</h2><p>在 QS 层面，核心任务是保留量表版本、题目、评估区间、原始与标准化结果。Baseline/Screening 的 QSTESTCD 以 CSS04 开头，Since Last Visit 以 CSS02 开头；不同代码体现 CDISC 对具体量表版本及题目的定义，而不是按访视临时重新编码。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">变量</th><th scope="col">如何理解</th></tr></thead><tbody><tr><td>QSCAT / QSSCAT</td><td>量表版本 / 子模块，保留原定义</td></tr>
+<tr><td>QSTESTCD / QSTEST</td><td>版本特定的题目代码及名称</td></tr>
+<tr><td>QSORRES / QSSTRESC / QSSTRESN</td><td>原始结果、标准化字符结果、适用时的数值结果</td></tr>
+<tr><td>QSDTC / VISIT / VISITNUM</td><td>问卷评估的日期时间与实际归属访视</td></tr>
+<tr><td>QSEVINTX</td><td>Baseline/Screening 的 LIFETIME 等适用的文字评估区间</td></tr>
+<tr><td>QSEVLINT</td><td>能够准确描述的 ISO 8601 回顾时长；如 -P1M、-P0.5Y、-P2W</td></tr>
+<tr><td>QSEVAL / QSEVALID</td><td>评估者及其进一步标识；两份指南示例评估者为 INVESTIGATOR，后续版本明确说明 QSEVALID</td></tr>
+<tr><td>QSBLFL / QSSEQ</td><td>SDTM 基线标记 / 源记录标识；不替代 ADaM 的分析基线选择</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">结果类型</th><th scope="col">QSORRES（示意）</th><th scope="col">QSSTRESC</th><th scope="col">QSSTRESN</th></tr></thead><tbody><tr><td>分类是否项</td><td>Yes</td><td>Y</td><td>.</td></tr>
+<tr><td>分类是否项</td><td>No</td><td>N</td><td>.</td></tr>
+<tr><td>评分</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>次数</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>日期结果</td><td>2026-01-01</td><td>2026-01-01</td><td>.</td></tr>
+<tr><td>描述</td><td>自由文本（此处省略）</td><td>相应文本</td><td>.</td></tr></tbody></table></div>
+<p>两份文件 Section 4 明确指出，未列出的结果变量不应赋值。Y/N 题不在 QS 自行转换为 1/0；次数与评分可以有数值结果；日期型结果不要用问卷日期代替。两份文件均有以 XXX 表示不会实际创建的示意行，不应将 XXX 当作数据值，也不要一概把未收集项当成 N 或 0。</p>
+</section>
+<section id="mapping"><h2>04. 两个版本的核心编码对照</h2><p>下表依据两份指南 Sections 3.2 与 4 整理，保留核心可对照的结构化项目，不复刻完整问卷。左侧 Lifetime 是历史信息；中间近期回顾与后续访视才是通常考虑纵向分析的候选。<strong>对应关系不是自动合并指令。</strong></p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">评估项目</th><th scope="col">CSS04 Lifetime</th><th scope="col">CSS04 近期 / 其他</th><th scope="col">CSS02 Since Last Visit</th><th scope="col">标准结果</th></tr></thead><tbody><tr><td>1 · 死亡愿望</td><td><code>CSS0401A</code></td><td><code>CSS0401B</code></td><td><code>CSS0201</code></td><td>Y/N</td></tr>
+<tr><td>2 · 非特定主动自杀意念</td><td><code>CSS0402A</code></td><td><code>CSS0402B</code></td><td><code>CSS0202</code></td><td>Y/N</td></tr>
+<tr><td>3 · 考虑过方式，无实施意图</td><td><code>CSS0403A</code></td><td><code>CSS0403B</code></td><td><code>CSS0203</code></td><td>Y/N</td></tr>
+<tr><td>4 · 有实施意图，无具体计划</td><td><code>CSS0404A</code></td><td><code>CSS0404B</code></td><td><code>CSS0204</code></td><td>Y/N</td></tr>
+<tr><td>5 · 有具体计划及实施意图</td><td><code>CSS0405A</code></td><td><code>CSS0405B</code></td><td><code>CSS0205</code></td><td>Y/N</td></tr>
+<tr><td>最严重意念等级</td><td><code>CSS0406A</code></td><td><code>CSS0406C</code></td><td><code>CSS0206</code></td><td>1–5</td></tr>
+<tr><td>Frequency · 频率</td><td><code>CSS0407A</code></td><td><code>CSS0407B</code></td><td><code>CSS0207</code></td><td>1–5</td></tr>
+<tr><td>Duration · 持续时间</td><td><code>CSS0408A</code></td><td><code>CSS0408B</code></td><td><code>CSS0208</code></td><td>1–5</td></tr>
+<tr><td>Control · 可控性</td><td><code>CSS0409A</code></td><td><code>CSS0409B</code></td><td><code>CSS0209</code></td><td>0–5</td></tr>
+<tr><td>Deterrents · 阻止因素</td><td><code>CSS0410A</code></td><td><code>CSS0410B</code></td><td><code>CSS0210</code></td><td>0–5</td></tr>
+<tr><td>Reasons · 意念原因</td><td><code>CSS0411A</code></td><td><code>CSS0411B</code></td><td><code>CSS0211</code></td><td>0–5</td></tr>
+<tr><td>实际自杀企图</td><td><code>CSS0412A</code></td><td><code>CSS0412B</code></td><td><code>CSS0212</code></td><td>Y/N</td></tr>
+<tr><td>实际企图次数</td><td><code>CSS0413A</code></td><td><code>CSS0413B</code></td><td><code>CSS0213</code></td><td>非负整数</td></tr>
+<tr><td>非自杀性自伤</td><td><code>CSS0414A</code></td><td><code>CSS0414B</code></td><td><code>CSS0214</code></td><td>Y/N</td></tr>
+<tr><td>外部因素中断的企图</td><td><code>CSS0415A</code></td><td><code>CSS0415B</code></td><td><code>CSS0215</code></td><td>Y/N</td></tr>
+<tr><td>中断企图次数</td><td><code>CSS0416A</code></td><td><code>CSS0416B</code></td><td><code>CSS0216</code></td><td>非负整数</td></tr>
+<tr><td>自行中止的企图</td><td><code>CSS0417A</code></td><td><code>CSS0417B</code></td><td><code>CSS0217</code></td><td>Y/N</td></tr>
+<tr><td>自行中止企图次数</td><td><code>CSS0418A</code></td><td><code>CSS0418B</code></td><td><code>CSS0218</code></td><td>非负整数</td></tr>
+<tr><td>自杀准备行为</td><td><code>CSS0419A</code></td><td><code>CSS0419B</code></td><td><code>CSS0219</code></td><td>Y/N</td></tr>
+<tr><td>自杀行为（收集项）</td><td><code>CSS0420A</code></td><td><code>CSS0420B</code></td><td><code>CSS0220</code></td><td>Y/N</td></tr>
+<tr><td>自杀死亡</td><td>—</td><td>—</td><td><code>CSS0221</code></td><td>Y/N</td></tr>
+<tr><td>最具致死性的企图日期</td><td>—</td><td><code>CSS0422A</code></td><td><code>CSS0222A</code></td><td>日期</td></tr>
+<tr><td>最具致死性的企图实际损伤</td><td>—</td><td><code>CSS0422B</code></td><td><code>CSS0222B</code></td><td>0–5</td></tr>
+<tr><td>最具致死性的企图潜在致死性</td><td>—</td><td><code>CSS0422C</code></td><td><code>CSS0222C</code></td><td>0–2</td></tr></tbody></table></div>
+<p>特别留意最严重意念的近期编码是 <code>CSS0406C</code>，不是 CSS0406B（后者为 Lifetime 描述）。最后三行 CSS0422A/B/C 是 Baseline/Screening 中未附单独区间的最具致死性企图信息，放在“其他”列仅为对照，不代表近期区间；不应未经确认与后续同类记录合并。CSS04 还包括 CSS0421A/B/C（最近一次）与 CSS0423A/B/C（首次）的日期、损伤及潜在致死性信息。CSS02 没有对应的独立项目。</p>
+<p>两份指南的示例存在内部不一致：例如 Since Last Visit 示例中第三类意念为 Y，但最严重意念等级为 2；两份示例均有单项行为为 Y 而综合行为项为 N。Baseline/Screening 第 5 页某个 No 的标准值也显示为 No，而 Section 4 明确为 N。应以明确映射规则、项目实际数据和已确认的量表规则为准；发现此类矛盾应核查，不应将示例表当作衍生算法。Since Last Visit 第 9 页宽泛的 Y/N 编码范围也包含次数项，次数的处理需结合 Section 3.2 的数值示例逐项确认。</p>
+</section>
+<section id="adam"><h2>05. 何时可以共用一个 PARAM？</h2>
+<p>SDTM 的 QSTESTCD 表示具体观察项目；ADaM 的 PARAMCD/PARAM 表示分析对象。ADaMIG v1.3 §1.5.2、§3.3.4 强调参数应能够唯一标识具有共同定义的一组分析值。<strong>不同 QSTESTCD 可以映射到同一个 PARAM，但前提是它们能够回答同一个已定义的分析问题。</strong></p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">判断维度</th><th scope="col">统一 PARAM 前需要回答的问题</th></tr></thead><tbody><tr><td>临床概念</td><td>是否评估同一现象、同一类别？</td></tr>
+<tr><td>结果及评分</td><td>是否同一结果类型、评分含义和方向？</td></tr>
+<tr><td>评估区间</td><td>近期回顾与访视间回顾是否满足 SAP 定义的比较口径？是否需要保留为不同参数？</td></tr>
+<tr><td>分析时点</td><td>基线候选是否在规定的治疗前时间窗口？各访视如何归属？</td></tr>
+<tr><td>可追溯性</td><td>能否从每个分析值定位原始版本、题目和源记录？</td></tr></tbody></table></div>
+<p>例如：CSS0406C 与 CSS0206 都描述最严重意念等级，若 SAP 定义了近期基线与后续访视的纵向比较，可以采用一个 sponsor-defined PARAMCD（如 CSSSEV）。Lifetime 的 CSS0406A 则通常作为独立历史参数（如 CSSSEVL），或仅用于历史分析，不应与近期记录争夺同一个基线。</p>
+<p>同样，基线过去 6 个月的行为次数与给药后两周的行为次数，即使问卷题目一致，也不能无条件做差或汇总为发生率；回顾窗口不同且可能重叠。是否统一参数、是否需要单独的历史变量、是否需要暴露时间标准化，均取决于 SAP 的分析目的和可用数据。</p>
+</section>
+<section id="example"><h2>06. 从 QS 到 ADQS 的最小案例</h2><p>假设一个虚构研究的 SAP 选择最近的治疗前有效近期评估作为分析基线，并明确接受 1 个月的基线回顾与 2 周的后续回顾进行有序等级转换分析。以下仅展示单项严重程度的映射结构，不是临床数据。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">VISIT</th><th scope="col">QSTESTCD</th><th scope="col">回顾区间</th><th scope="col">QSSTRESN</th><th scope="col">QSSEQ</th></tr></thead><tbody><tr><td>Screening</td><td>CSS0406A</td><td>LIFETIME</td><td>3</td><td>11</td></tr>
+<tr><td>Baseline</td><td>CSS0406C</td><td>-P1M</td><td>1</td><td>21</td></tr>
+<tr><td>Week 2</td><td>CSS0206</td><td>-P2W</td><td>2</td><td>31</td></tr></tbody></table></div>
+<p>ADQS（示例命名，BDS 结构）可以保留 QSCAT、QSTESTCD、QSEVLINT、QSEVINTX 等来源上下文，并以 SRCDOM=QS、SRCVAR=QSSTRESN、SRCSEQ 指向原记录，或者保留 QSSEQ 实现数据点追溯。示例中的 PARAMCD/PARAM 由项目定义，不宣称是 CDISC CT。</p>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">PARAMCD / PARAM</th><th scope="col">AVISIT</th><th scope="col">AVAL</th><th scope="col">ABLFL</th><th scope="col">BASE</th><th scope="col">SRCSEQ</th></tr></thead><tbody><tr><td>CSSSEVL / Lifetime Worst Ideation Severity</td><td>Screening</td><td>3</td><td>—</td><td>—</td><td>11</td></tr>
+<tr><td>CSSSEV / Worst Ideation Severity</td><td>Baseline</td><td>1</td><td>Y</td><td>1</td><td>21</td></tr>
+<tr><td>CSSSEV / Worst Ideation Severity</td><td>Week 2</td><td>2</td><td>—</td><td>1</td><td>31</td></tr></tbody></table></div>
+<p>分析结果可以是有序等级转换（如 1 → 2），不应仅因数字差为 1 就认为临床风险以固定幅度增加。是否计算 CHG、是否选择最高阳性等级、是否定义新发/恶化及对缺失记录如何处理，取决于 SAP。若记录直接来自单个 QS 项，保留原始记录追溯；若从多项衍生，则需要在参数级 metadata 中记录输入和算法，不能随意指定某一条为唯一来源。</p>
+<p>Y/N 分析可采用 AVALC；若统计需要数值编码，可在 ADaM 依据项目规则明确映射，如 Y=1、N=0，并区分缺失。强度五项的合计、无意念时是否赋 0 等都不是这两份 SDTM Supplement 明确规定的 ADaM 衍生算法，必须另行核实评分指南和 SAP。不要把正常跳转、未评价、不适用与真实零分混为一谈。</p></section>
+<section id="qc"><h2>07. 从 TFL 反推 Spec 与 QC</h2>
+<div class="table-wrap"><table class="learning-table"><thead><tr><th scope="col">Shell / 分析需求</th><th scope="col">Spec 要解决的问题</th></tr></thead><tbody><tr><td>基线既往史</td><td>区分 Lifetime 与近期；不要混用分析基线</td></tr>
+<tr><td>各访视的等级分布 / Shift Table</td><td>统一可比的 PARAM，明确基线和有效访视记录选择、等级缺失及分母</td></tr>
+<tr><td>给药后新发或恶化</td><td>确定比较基线、风险区间、受试者级判定、缺失处理及分母；不能只用问卷完成日判定事件发生日</td></tr>
+<tr><td>自杀行为发生人数及次数</td><td>按受试者和行为类别去重；次数仅在非重叠、完整且定义一致的窗口内合并</td></tr>
+<tr><td>Listing</td><td>保留原量表版本、时间范围、结果及必要追溯信息</td></tr></tbody></table></div>
+<p>QC 最少核对：量表版本和 CT、区间与访视、结果类型和有效范围、未收集/零分区别、同一 PARAM 内的比较口径、每个分析分组的基线选择和源记录，以及分析标记、分母和 TFL 是否一致。对收集的最高等级和综合行为项与单项之间的逻辑矛盾，保留原始事实并走数据澄清流程；不要在 SDTM 静默修改。若 SAP 定义独立综合指标，在 ADaM 衍生并记录依据。</p>
+<p><strong>从 C-SSRS 抽象出的通用 QS 思维：先理解问卷测量的概念，再区分观察时点与回顾范围，最后根据分析问题定义 PARAM。SDTM 的标准化不是分析参数设计的终点。</strong></p><p>延伸阅读：<a href="/bds-findings/">Findings → BDS：LB / EG / VS / PE 的业务架构</a>。</p></section>
+<section id="refs"><h2>08. 参考资料与边界</h2><ol><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/qrs/columbia-suicide-severity-rating-scale-baseline-screening">C-SSRS Baseline/Screening Version Questionnaire Supplement v1.0</a>, 2014-11-05，§3.1–3.2（第 3–10 页）、§4（第 11–13 页）。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/qrs/columbia-suicide-severity-rating-scale-last-visit">C-SSRS Since Last Visit Questionnaire Supplement v1.1</a>, 2014-09-03，§3.1–3.2（第 4–7 页）、§4（第 8–10 页）。</li><li>CDISC, <a href="https://www.cdisc.org/standards/foundational/sdtmig">SDTMIG v3.4</a>，§6.3.9.2 QS；<a href="https://www.cdisc.org/standards/foundational/adam">ADaMIG v1.3</a>，§1.5.2、§2.2、§3.3.4、§4.2、§4.5.2。</li></ol><p>前两份文档是 SDTM 实施补充指南，并不是 ADaM 评分或分析规范。本文的 PARAM 对照、示例和 QC 建议是统计编程层面的推导；实际项目以所使用的量表版本、CT、Protocol、SAP、Shell 和 Spec 为准。未转载完整量表、PDF 或任何项目数据；示例为虚构，未在 SAS 环境运行。</p></section>
+</main><footer class="site-footer"><span>by dw · 2026-12-07</span><a href="#top">Back to top ↑</a><span>V0.3.11</span></footer></div></body></html>

@@ -872,6 +872,43 @@
         "PROC SGPLOT",
         "QC"
       ]
+    },
+    {
+      "title": "从 C-SSRS 理解 QS → ADaM：为什么不同 QSTESTCD 可以对应同一个 PARAM",
+      "url": "/c-ssrs/",
+      "keywords": [
+        "C-SSRS",
+        "CSS04",
+        "CSS02",
+        "QS",
+        "ADQS",
+        "QRS",
+        "SDTM",
+        "ADaM",
+        "BDS",
+        "Baseline/Screening",
+        "Since Last Visit",
+        "Suicidal Ideation",
+        "Intensity of Ideation",
+        "Suicidal Behavior",
+        "QSTESTCD",
+        "QSCAT",
+        "QSSCAT",
+        "QSEVLINT",
+        "QSEVINTX",
+        "PARAMCD",
+        "PARAM",
+        "AVAL",
+        "ABLFL",
+        "BASE",
+        "自杀意念",
+        "问卷",
+        "量表",
+        "评估区间",
+        "基线",
+        "映射",
+        "QC"
+      ]
     }
   ]
 }
