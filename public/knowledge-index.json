@@ -990,6 +990,53 @@
         "六大板块",
         "分析终点"
       ]
+    },
+    {
+      "title": "KM 与 ANOVA：从统计原理到临床试验分析",
+      "url": "/km-anova/",
+      "keywords": [
+        "KM",
+        "Kaplan-Meier",
+        "Kaplan–Meier",
+        "乘积极限法",
+        "生存分析",
+        "ANOVA",
+        "方差分析",
+        "单因素方差分析",
+        "风险集",
+        "删失",
+        "CNSR",
+        "ADTTE",
+        "PFS",
+        "OS",
+        "DOR",
+        "Log-rank",
+        "Cox",
+        "HR",
+        "Median",
+        "Number at Risk",
+        "PROC LIFETEST",
+        "PROC GLM",
+        "F test",
+        "F 检验",
+        "SS",
+        "MS",
+        "DF",
+        "组间变异",
+        "组内变异",
+        "均方",
+        "平方和",
+        "自由度",
+        "Levene",
+        "Welch",
+        "LSMean",
+        "GMR",
+        "ADPP",
+        "ANCOVA",
+        "MMRM",
+        "SAS",
+        "QC"
+      ]
     }
   ]
 }
